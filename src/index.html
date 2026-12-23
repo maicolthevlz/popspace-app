@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>POPSPACE — Un espacio que existe solo mientras lo necesitas</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0E0D0B">
+  <meta name="description" content="Crea una sala, comparte el QR, y desaparece cuando termina el plan. Sin cuentas. Sin grupos eternos.">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <!-- Caveat = the handwritten layer of the Editorial Scrapbook references
+       (space titles over photos, margin annotations). Bricolage keeps the
+       display/logo voice; DM Mono the tags; DM Sans the body.
+       Las cuatro se sirven desde /fonts (ver src/fonts.css): mismas familias
+       y pesos, sin pedir nada a un tercero en cada visita. -->
+  <link rel="preload" href="/fonts/dm-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Tema guardado antes de que Angular arranque, para que una recarga en
+       oscuro no destelle crema. Misma lógica que core/design/theme.ts. -->
+  <script>
+    (function () {
+      try {
+        var p = localStorage.getItem('popspace.theme');
+        var dark = p === 'dark' ||
+          (p === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) { /* almacenamiento bloqueado: tema claro */ }
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

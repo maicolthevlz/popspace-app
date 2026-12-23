@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.stage {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(120% 80% at 50% 0%, #1E1B16 0%, #0E0D0B 70%);
+}
+
+.shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  background: var(--cream);
+  position: relative;
+  overflow: clip;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .06),
+    0 40px 120px rgba(0, 0, 0, .6);
+}

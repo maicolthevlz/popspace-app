@@ -1,0 +1,208 @@
+<app-experience-tools />
+@if (live.error()) { <p class="experience-live-error" role="status">{{ live.error() }}</p> }
+<div class="pm">
+
+  <header class="pm-top">
+    <button class="pm-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <span class="pm-brand">
+      <span class="pm-brand-pop">POPSPACE</span>
+      <span class="pm-brand-tag">POPMAP</span>
+    </span>
+    <button class="pm-round" aria-label="Más opciones" (click)="share()">
+      <app-pop-icon name="more" [size]="19" />
+    </button>
+  </header>
+
+  <!-- ══ SEGMENTOS ══ -->
+  <nav class="pm-seg" role="tablist">
+    <button class="pm-seg-btn" role="tab" [class.is-on]="view() === 'mapa'"
+            [attr.aria-selected]="view() === 'mapa'" (click)="pick('mapa')">
+      <app-pop-icon name="map" [size]="16" /> Mapa
+    </button>
+    <button class="pm-seg-btn" role="tab" [class.is-on]="view() === 'lugares'"
+            [attr.aria-selected]="view() === 'lugares'" (click)="pick('lugares')">
+      <app-pop-icon name="pin" [size]="16" /> Lugares
+    </button>
+    <button class="pm-seg-btn" role="tab" [class.is-on]="view() === 'recuerdos'"
+            [attr.aria-selected]="view() === 'recuerdos'" (click)="pick('recuerdos')">
+      <app-pop-icon name="image" [size]="16" /> Recuerdos
+    </button>
+  </nav>
+
+  <div class="pm-body">
+
+    <!-- ══ MAPA ══ -->
+    @if (view() === 'mapa') {
+      <section class="pm-canvas-wrap">
+        <div class="pm-canvas">
+          @if (api.connected() && pins().length) { <iframe class="pm-map-frame" [src]="mapUrl()" title="Mapa del lugar seleccionado · OpenStreetMap" loading="lazy"></iframe> }
+          @else if (api.connected()) { <div class="pm-map-empty"><app-pop-icon name="map" [size]="28" /><span>Todavía no hay lugares. Añade el primero y aparecerá aquí.</span></div> }
+          @else { <img class="pm-map-art" decoding="async" src="photos/guatape-cover-1024.webp" alt="Vista ilustrativa del viaje a Guatapé" /> }
+          <span class="pm-water"></span>
+          <span class="pm-place-name">{{ state.name() }} {{ state.emoji() }}</span>
+
+          <!-- La ruta que une las paradas, en coordenadas del croquis -->
+          @if (!api.connected()) { <svg class="pm-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path [attr.d]="path()" fill="none" stroke="#FF4A17" stroke-width="1.4"
+                  stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" />
+          </svg> }
+
+          @if (!api.connected()) { @for (p of pins(); track p.name) {
+            <button
+              class="pm-pin"
+              [class.is-on]="selected() === key(p)"
+              [style.top.%]="p.top"
+              [style.left.%]="p.left"
+              [attr.aria-label]="p.name"
+              (click)="select(key(p))"
+            >
+              <span class="pm-pin-dot" [style.background]="color(p.kind)">
+                <app-pop-icon [name]="icon(p.kind)" [size]="13" />
+              </span>
+              <span class="pm-pin-tag">{{ p.name }}</span>
+            </button>
+          }
+
+          }
+
+          @if (!api.connected() || pins().length) { <span class="pm-zoom">
+            <button aria-label="Cómo llegar" (click)="route1()"><app-pop-icon name="target" [size]="16" /></button>
+            <button aria-label="Cambiar zoom" (click)="zoom()"><app-pop-icon name="plus" [size]="16" /></button>
+          </span> }
+        </div>
+        <p class="pm-declared">{{ api.connected() ? 'Selecciona una parada de tu ruta para verla en el mapa' : 'Vista de muestra · cada pin cuenta una historia' }}</p>
+      </section>
+
+      <!-- Ruta de hoy -->
+      <section class="pm-card">
+        <header class="pm-card-top">
+          <span class="pm-card-title">
+            <app-pop-icon name="map" [size]="16" /> Tu ruta de hoy
+          </span>
+          <span class="pm-card-count">{{ stops() }} paradas</span>
+        </header>
+        <div class="pm-stops">
+          @for (s of route(); track key(s); let i = $index) {
+            <button class="pm-stop" [class.is-on]="selected() === key(s)" (click)="select(key(s))">
+              <span class="pm-stop-dot" [style.background]="color(s.kind)">
+                @if (i === 0) { <app-pop-icon name="check" [size]="10" [stroke]="3" /> }
+              </span>
+              <span class="pm-stop-name">{{ s.name }}</span>
+              <span class="pm-stop-time">{{ s.time }}</span>
+            </button>
+          }
+        </div>
+      </section>
+
+      @if (pins().length) {
+      <!-- Ficha del lugar elegido -->
+      <section class="pm-detail">
+        <app-photo class="pm-detail-photo" frame="card" ratio="16 / 9"
+                   [src]="current().photo" [alt]="current().name" />
+        <div class="pm-detail-body">
+          <h2 class="pm-detail-name">
+            <app-pop-icon [name]="icon(current().kind)" [size]="16"
+                          [style.color]="color(current().kind)" />
+            {{ current().name }}
+          </h2>
+          <span class="pm-detail-kind" [style.color]="color(current().kind)">
+            {{ label(current().kind) }} · {{ current().time }}
+          </span>
+          <p class="pm-detail-text">
+            Una parada que el grupo marcó en el mapa. Las fotos y los comentarios
+            se suman solos conforme pasen por aquí.
+          </p>
+
+          @if (api.connected() && current().id) {
+            <p>{{ current().note }}</p>
+            <button class="experience-secondary" [attr.aria-pressed]="current().liked" (click)="like()"><app-pop-icon name="heart" [size]="16" />{{ current().liked ? 'Guardado' : 'Guardar lugar' }} · {{ current().likes }}</button>
+            <label class="experience-secondary">Añadir foto al lugar<input type="file" accept="image/jpeg,image/png,image/webp" (change)="uploadPhoto($event)" /></label>
+            <div class="pm-place-photos">
+              @for (id of current().photos; track id) {
+                @if (live.mapPhotos()[id]; as url) { <a [href]="url" target="_blank" rel="noopener" aria-label="Abrir foto del lugar"><app-photo [src]="url" frame="card" ratio="1" alt="Recuerdo de este lugar" /></a> }
+              }
+            </div>
+            <form (ngSubmit)="addComment()"><input class="experience-input" name="comment" [(ngModel)]="commentText" placeholder="Escribe un recuerdo…" aria-label="Comentario del lugar" maxlength="500" required /><button class="experience-secondary" [disabled]="live.busy()">Añadir comentario</button></form>
+          }
+          @for (c of comments(); track $index) {
+            <article class="pm-comment">
+              <app-photo class="pm-comment-face" frame="avatar" ratio="1"
+                         [src]="avatar(c.who.split(' ')[0])" [alt]="c.who" />
+              <span class="pm-comment-text">
+                <span class="pm-comment-top">
+                  <b>{{ c.who }}</b><span>{{ c.when }}</span>
+                </span>
+                <span>{{ c.text }}</span>
+              </span>
+            </article>
+          }
+        </div>
+      </section>
+      } @else { <p class="experience-empty">El viaje empieza con el primer lugar. ¡Añádelo al mapa!</p> }
+    }
+
+    <!-- ══ LUGARES: la leyenda del póster ══ -->
+    @if (view() === 'lugares') {
+      <section class="pm-card">
+        <h2 class="pm-card-title pm-card-title--solo">Tipos de lugares en el POPMAP</h2>
+        @for (l of legend; track l.key) {
+          <div class="pm-legend">
+            <span class="pm-legend-ic" [style.background]="l.color">
+              <app-pop-icon [name]="l.icon" [size]="16" />
+            </span>
+            <span class="pm-legend-text">
+              <span class="pm-legend-label">{{ l.label }}</span>
+              <span class="pm-legend-sub">({{ l.sub }})</span>
+            </span>
+          </div>
+        }
+      </section>
+
+      <section class="pm-card">
+        <h2 class="pm-card-title pm-card-title--solo">Marcados en este viaje</h2>
+        @for (p of route(); track key(p)) {
+          <button class="pm-row" (click)="select(key(p))">
+            <app-photo class="pm-row-photo" frame="card" ratio="1" [src]="p.photo" [alt]="p.name" />
+            <span class="pm-row-text">
+              <span class="pm-row-name">{{ p.name }}</span>
+              <span class="pm-row-kind" [style.color]="color(p.kind)">
+                {{ label(p.kind) }} · {{ p.time }}
+              </span>
+            </span>
+            <app-pop-icon class="pm-row-chev" name="chev" [size]="16" />
+          </button>
+        }
+      </section>
+    }
+
+    <!-- ══ RECUERDOS: el mapa también guarda ══ -->
+    @if (view() === 'recuerdos') {
+      <p class="pm-lede">El mapa también guarda recuerdos.</p>
+      @for (c of cards(); track c.key) {
+        <article class="pm-memory">
+          <app-photo class="pm-memory-photo" frame="card" ratio="16 / 9" [src]="c.photo" [alt]="c.name" />
+          <div class="pm-memory-body">
+            <h3 class="pm-memory-name">
+              <app-pop-icon name="pin" [size]="14" /> {{ c.name }}
+            </h3>
+            <span class="pm-memory-faces">
+              @for (f of c.faces; track f.name) {
+                <app-photo class="pm-memory-face" frame="avatar" ratio="1" [src]="f.photo" [alt]="f.name" />
+              }
+              @if (c.people > 0) { <span class="pm-memory-rest">+{{ c.people }}</span> }
+            </span>
+            <p class="hand-note pm-memory-quote">{{ c.quote }}</p>
+          </div>
+        </article>
+      }
+    }
+
+    <button class="pm-cta" (click)="addPlace()">
+      <app-pop-icon name="plus" [size]="17" [stroke]="2.2" /> Añadir lugar
+    </button>
+
+    
+  </div>
+</div>

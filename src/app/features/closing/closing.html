@@ -1,0 +1,126 @@
+<div class="gb">
+  @if (!showSummary()) {
+    <app-cover
+      [photo]="cover"
+      [bottomInset]="56"
+      [title]="state.name()"
+      [emoji]="api.connected() ? state.emoji() : '🌴'"
+      [subtitle]="subtitle()"
+      (back)="goRoom()"
+      (menu)="openTakeout()"
+    />
+
+    <div class="gb-body">
+      <!-- ══ CONTADOR DE EXPIRACIÓN ══ -->
+      <section class="gb-expiry">
+        <div class="gb-expiry-top">
+          <span class="gb-expiry-label">
+            <app-pop-icon name="hourglass" [size]="15" />
+            <span>Este Popspace<br />se cierra en</span>
+          </span>
+          <span class="gb-expiry-time">{{
+            api.connected() ? state.countdownShort() : '1d 12h 34m'
+          }}</span>
+        </div>
+        <p class="gb-expiry-note">
+          Al cerrarse ya no se podrá agregar nada. Durante 48 horas podrán verlo y descargarlo;
+          después se borra para siempre.
+        </p>
+      </section>
+
+      <!-- ══ GUARDA LO VIVIDO ══ -->
+      <h2 class="hand-head gb-save-head">
+        Guarda lo vivido
+        <span class="pop-rays"></span>
+      </h2>
+      <span class="hand-rule"></span>
+
+      <div class="gb-actions">
+        @for (a of actions(); track a.label) {
+          <button class="gb-act" (click)="a.act()">
+            <span class="gb-act-icon" [style.background]="a.tint">
+              <app-pop-icon [name]="a.icon" [size]="18" />
+            </span>
+            <span class="gb-act-text">
+              <span class="gb-act-title">{{ a.label }}</span>
+              <span class="gb-act-sub">{{ a.sub }}</span>
+            </span>
+            @if (a.chevron) {
+              <app-pop-icon class="gb-act-chev" name="chev" [size]="16" />
+            }
+          </button>
+        }
+      </div>
+
+      <button class="gb-cta" (click)="openTakeout()">
+        <app-pop-icon name="share" [size]="17" /> Guardar todo mi Popspace
+      </button>
+
+      <button class="gb-recap" (click)="showSummary.set(true)">Ver resumen de tu viaje →</button>
+    </div>
+  } @else {
+    <header class="summary-back">
+      <button (click)="showSummary.set(false)">← Volver</button
+      ><button (click)="openTakeout()">Descargar ↓</button>
+    </header>
+    <div class="gb-body">
+      <!-- ══ RESUMEN DEL VIAJE (segundo teléfono de la referencia) ══ -->
+      <section class="gb-sum">
+        <div class="gb-sum-logo">
+          <span class="gb-sum-pop">POP</span><span class="gb-sum-space">SPACE</span>
+        </div>
+        <h2 class="gb-sum-head">{{ state.emoji() }} Resumen de tu viaje</h2>
+        <p class="gb-sum-name">{{ state.name() }}</p>
+        <p class="gb-sum-date">{{ subtitle() }}</p>
+
+        <div class="gb-sum-mosaic">
+          @for (p of mosaic(); track p) {
+            <app-photo
+              class="gb-sum-tile"
+              frame="card"
+              ratio="1"
+              [src]="p"
+              alt="Momento del viaje"
+            />
+          }
+        </div>
+
+        <dl class="gb-sum-stats">
+          @for (s of summary(); track s.label) {
+            <div>
+              <dt><app-pop-icon [name]="s.icon" [size]="15" /></dt>
+              <dd>
+                <strong>{{ s.value }}</strong> {{ s.label }}
+              </dd>
+            </div>
+          }
+        </dl>
+
+        <div class="gb-sum-cut"></div>
+
+        <p class="hand-note gb-sum-words">
+          Planearon, vivieron, compartieron y ahora se llevan grandes recuerdos. ¡Gracias por ser
+          parte!
+        </p>
+
+        <span class="gb-sum-stamp">
+          POPSPACE<br />{{ state.name().toUpperCase() }}<br />{{
+            api.connected() ? (api.space()?.created_at || '').slice(0, 4) : '2025'
+          }}
+        </span>
+      </section>
+
+      <button class="gb-recap" (click)="goRecap()">
+        Ver el resumen completo <app-pop-icon name="chev" [size]="13" />
+      </button>
+
+      <p class="hand-note gb-bye">
+        Todo lo bueno también tiene un final. Gracias por hacerlo real.
+      </p>
+
+      @if (!api.connected()) {
+        <p class="gb-demo">CONTENIDO DE DEMOSTRACIÓN · EL RELOJ REAL LO FIJA EL SERVIDOR</p>
+      }
+    </div>
+  }
+</div>

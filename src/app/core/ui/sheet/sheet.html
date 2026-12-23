@@ -1,0 +1,1017 @@
+@if (ui.sheetId()) {
+  <div class="sheet-layer">
+    <button class="scrim" aria-label="Cerrar" (click)="ui.dismissSheet()"></button>
+
+    <div class="panel" role="dialog" aria-modal="true" [attr.aria-label]="title()" tabindex="-1">
+      <div class="handle"></div>
+
+      <div class="head">
+        <h3 class="title">{{ title() }}</h3>
+        <button class="close" aria-label="Cerrar el panel" (click)="ui.dismissSheet()">
+          <app-pop-icon name="close" [size]="16" />
+        </button>
+      </div>
+
+      @switch (ui.sheetId()) {
+        <!-- ══ FOTOS ══ -->
+        @case ('photos') {
+          @if (api.connected()) {
+            @if (api.space()?.surprise_photos) {
+              <div class="veil-banner">
+                <span class="veil-icon"><app-pop-icon name="eye" [size]="22" /></span>
+                <span class="veil-text">
+                  <span class="veil-title">Fotos sorpresa activadas</span>
+                  <span class="veil-sub"
+                    >Cada quien ve sus fotos · el álbum se revela al cerrar</span
+                  >
+                </span>
+              </div>
+            }
+            <div class="files">
+              <div class="files-ghost"><app-ghost icon="📸" [size]="44" /></div>
+              <div class="files-title">El álbum vive en la galería</div>
+              <p class="files-sub">
+                Sube fotos, dales me gusta y descárgalas desde la galería del espacio.
+              </p>
+              <button class="btn-accent btn-54" (click)="goTo('/galeria')">Abrir la galería</button>
+            </div>
+          } @else {
+            @if (state.surprise() && !state.revealed()) {
+              <div class="veil-banner">
+                <span class="veil-icon"><app-pop-icon name="eye" [size]="22" /></span>
+                <span class="veil-text">
+                  <span class="veil-title">Fotos sorpresa activadas</span>
+                  <span class="veil-sub">El álbum se revela cuando termine</span>
+                </span>
+              </div>
+            }
+            <div
+              class="photo-grid"
+              [style.filter]="state.surprise() && !state.revealed() ? 'blur(9px)' : 'none'"
+            >
+              @for (p of state.photos(); track p.id) {
+                <div class="photo" [style.background]="fills[p.fill]">
+                  <span class="photo-by">{{ p.by }}</span>
+                </div>
+              }
+              <button class="photo-add" (click)="state.addPhoto()">
+                <span class="photo-add-icon">＋</span>
+                <span class="photo-add-label">SUBIR</span>
+              </button>
+            </div>
+            <div class="row-actions">
+              <button class="btn-accent btn-52" (click)="state.addPhoto()">Añadir fotos</button>
+            </div>
+          }
+        }
+
+        <!-- ══ PREPARATIVOS ══ -->
+        @case ('checklist') {
+          @if (api.connected()) {
+            <div class="files">
+              <div class="files-ghost"><app-ghost icon="✅" [size]="44" /></div>
+              <div class="files-title">La lista compartida está en el Plan</div>
+              <p class="files-sub">Las casillas se marcan en vivo para todo el grupo.</p>
+              <button class="btn-accent btn-54" (click)="goTo('/plan')">Abrir el Plan</button>
+            </div>
+          } @else {
+            <div class="progress-row">
+              <div class="progress">
+                <div class="progress-fill" [style.width]="state.progressPct()"></div>
+              </div>
+              <span class="progress-num"
+                >{{ state.checklistDone() }}/{{ state.checklistTotal() }}</span
+              >
+            </div>
+            <div class="stack-8">
+              @for (i of state.checklist(); track i.id) {
+                <button class="check" (click)="state.toggleChecklist($index)">
+                  <span
+                    class="check-box"
+                    [style.background]="i.done ? state.accent() : 'transparent'"
+                    [style.border-color]="i.done ? state.accent() : 'rgb(var(--ink-rgb) / .2)'"
+                  >
+                    @if (i.done) {
+                      <app-pop-icon name="check" [size]="12" [stroke]="2.8" />
+                    }
+                  </span>
+                  <span
+                    class="check-text"
+                    [style.color]="i.done ? 'rgb(var(--ink-rgb) / .4)' : 'var(--ink)'"
+                    [style.text-decoration]="i.done ? 'line-through' : 'none'"
+                    >{{ i.text }}</span
+                  >
+                  <span class="check-who">{{ i.who }}</span>
+                </button>
+              }
+            </div>
+            <button class="dashed-add" (click)="state.addChecklistPlaceholder()">
+              ＋ AÑADIR TAREA
+            </button>
+          }
+        }
+
+        <!-- ══ ENCUESTA ══ -->
+        @case ('poll') {
+          @if (api.connected()) {
+            <div class="files">
+              <div class="files-ghost"><app-ghost icon="🗳️" [size]="44" /></div>
+              <div class="files-title">Las encuestas están en Decisiones</div>
+              <p class="files-sub">
+                Votos en vivo, resultados del servidor y el historial del grupo.
+              </p>
+              <button class="btn-accent btn-54" (click)="goTo('/decisiones')">
+                Abrir Decisiones
+              </button>
+              <button class="btn-white btn-54" (click)="openReady()">Lanzar un Ready Check</button>
+            </div>
+          } @else {
+            <div class="sheet-meta">{{ state.pollMeta() }}</div>
+            <div class="stack-9">
+              @for (o of state.poll(); track o.id) {
+                <button
+                  class="poll-opt"
+                  [style.border-color]="
+                    state.voted() === o.id ? state.accent() : 'rgb(var(--ink-rgb) / .1)'
+                  "
+                  (click)="state.vote(o.id)"
+                >
+                  <span
+                    class="poll-fill"
+                    [style.width]="
+                      state.totalVotes() > 0 ? (o.votes / state.totalVotes()) * 100 + '%' : '0%'
+                    "
+                    [style.background]="
+                      state.voted() === o.id ? state.accent() : 'var(--accent-soft)'
+                    "
+                  ></span>
+                  <span class="poll-emoji">{{ o.emoji }}</span>
+                  <span class="poll-label">{{ o.label }}</span>
+                  <span class="poll-votes">{{ o.votes }}</span>
+                </button>
+              }
+            </div>
+            <div class="sheet-hint">{{ state.pollHint() }}</div>
+            <button class="dashed-add" (click)="ui.openSheet('tie')">SIMULAR EMPATE</button>
+          }
+        }
+
+        <!-- ══ READY CHECK (FASE A — real) · Decision Room ══ -->
+        @case ('ready') {
+          @if (readyLive(); as rd) {
+            <div class="dec-hero" [style.background]="'var(--accent-soft)'">
+              <span class="dec-eyebrow">DECISIÓN EN VIVO · READY CHECK</span>
+              <span class="dec-q">¿Estamos listos?</span>
+              @if (!rd.done) {
+                <div class="dec-bar">
+                  <div
+                    class="dec-bar-fill"
+                    [style.width]="rd.voted ? (rd.voted / rd.total) * 100 + '%' : '0%'"
+                    [style.background]="state.accent()"
+                  ></div>
+                </div>
+                <span class="dec-count">{{ rd.voted }} DE {{ rd.total }} VOTARON</span>
+              } @else if (rd.allYes) {
+                <span class="dec-result" [style.color]="state.accent()">TODO EL GRUPO DICE SÍ</span>
+              } @else {
+                <span class="dec-result" [style.color]="'rgb(var(--ink-rgb) / .55)'"
+                  >DECISIÓN TOMADA · ALGUIEN FALTÓ DE PREPARARSE</span
+                >
+              }
+            </div>
+          }
+          <div class="stack-9">
+            @for (o of readyOptions; track o.k) {
+              <button
+                class="poll-opt"
+                [style.border-color]="
+                  myReady() === o.k ? state.accent() : 'rgb(var(--ink-rgb) / .1)'
+                "
+                (click)="voteReady(o.k)"
+              >
+                <span
+                  class="poll-fill"
+                  [style.width]="readyPct(o.k)"
+                  [style.background]="myReady() === o.k ? state.accent() : 'var(--accent-soft)'"
+                ></span>
+                <span class="poll-emoji">{{ o.emoji }}</span>
+                <span class="poll-label">{{ o.label }}</span>
+                <span class="poll-votes">{{ readyCount(o.k) }}</span>
+              </button>
+            }
+          </div>
+          @if (readyLive()?.allYes) {
+            <div class="dec-stamp-row">
+              <app-doodle kind="stamp" [scale]="0.5" />
+              <span>FUE UN SÍ DE TODOS · YA PUEDEN SALIR</span>
+            </div>
+          }
+          <div class="sheet-hint">{{ readyHint() }}</div>
+        }
+
+        <!-- ══ AGENDA ══ -->
+        @case ('agenda') {
+          @if (api.connected()) {
+            <div class="files">
+              <div class="files-ghost"><app-ghost icon="📅" [size]="44" /></div>
+              <div class="files-title">La agenda vive en el Plan</div>
+              <p class="files-sub">
+                Actividades con horas, editables y sincronizadas para todo el espacio.
+              </p>
+              <button class="btn-accent btn-54" (click)="goTo('/plan')">Abrir el Plan</button>
+            </div>
+          } @else {
+            <div class="agenda">
+              @for (e of agenda; track e.time) {
+                <div class="agenda-entry">
+                  <span
+                    class="agenda-time"
+                    [style.color]="e.past ? 'rgb(var(--ink-rgb) / .35)' : 'var(--ink)'"
+                    >{{ e.time }}</span
+                  >
+                  <span class="agenda-rail">
+                    <span
+                      class="agenda-dot"
+                      [style.background]="e.past ? 'rgb(var(--ink-rgb) / .18)' : state.accent()"
+                    ></span>
+                    <span class="agenda-line"></span>
+                  </span>
+                  <span class="agenda-body">
+                    <span
+                      class="agenda-title"
+                      [style.color]="e.past ? 'rgb(var(--ink-rgb) / .42)' : 'var(--ink)'"
+                      >{{ e.title }}</span
+                    >
+                    <span class="agenda-note">{{ e.note }}</span>
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- ══ NOTAS ══ -->
+        @case ('notes') {
+          @if (api.connected()) {
+            <div class="stack-9">
+              @for (n of api.notes(); track n.id) {
+                <div
+                  class="note"
+                  [style.background]="
+                    n.author_id === api.me()?.id ? 'var(--accent-soft)' : 'var(--paper)'
+                  "
+                >
+                  <div class="note-text">“{{ n.payload['text'] }}”</div>
+                  <div class="note-rowfoot">
+                    <div class="note-by">{{ n.author_name }} · {{ agoNote(n.created_at) }}</div>
+                    <button
+                      class="note-vis"
+                      aria-label="Cambiar quién puede ver esta nota"
+                      (click)="toggleNoteVisibility(n)"
+                    >
+                      {{ n.visibility === 'espacio' ? 'EN EL ESPACIO' : 'SOLO AUTORIZADOS' }}
+                    </button>
+                  </div>
+                </div>
+              }
+              @if (api.notes().length === 0) {
+                <div class="sheet-empty">
+                  NADA GUARDADO AÚN · LO PRIMERO QUE ESCRIBAN QUEDA AQUÍ
+                </div>
+              }
+              <div class="note note--input">
+                <textarea
+                  class="bc-input bc-input--flat"
+                  [ngModel]="noteText()"
+                  (ngModelChange)="noteText.set($event)"
+                  rows="2"
+                  maxlength="240"
+                  placeholder="Escribe una nota rápida…"
+                  spellcheck="false"
+                ></textarea>
+                <button class="note-add" (click)="addNote()">GUARDAR NOTA</button>
+              </div>
+            </div>
+            <div class="sheet-foot">
+              VISIBLE SOLO PARA QUIEN EL AUTOR DECIDA · SE BORRA CON LA SALA
+            </div>
+          } @else {
+            <div class="stack-9">
+              @for (n of state.notes(); track n.id) {
+                <div
+                  class="note"
+                  [style.background]="n.tone === 'accent' ? 'var(--accent-soft)' : 'var(--paper)'"
+                >
+                  <div class="note-text">{{ n.text }}</div>
+                  <div class="note-by">{{ n.by }}</div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- ══ ENLACES ══ -->
+        @case ('links') {
+          @if (api.connected()) {
+            <div class="stack-8">
+              @for (l of api.links(); track l.id) {
+                <a
+                  class="link"
+                  [attr.href]="safeUrl(l.payload['url'])"
+                  [attr.aria-disabled]="!safeUrl(l.payload['url'])"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  (click)="openLink($event, l.payload['url'])"
+                >
+                  <span
+                    class="link-icon"
+                    [style.background]="
+                      l.author_id === api.me()?.id ? 'var(--accent-soft)' : 'var(--sand)'
+                    "
+                    ><app-pop-icon name="link" [size]="15"
+                  /></span>
+                  <span class="link-body">
+                    <span class="link-title">{{ l.title }}</span>
+                    <span class="link-url">{{ l.payload['url'] }} · {{ l.author_name }}</span>
+                  </span>
+                  <app-pop-icon class="link-arrow" name="share" [size]="14" />
+                </a>
+              }
+              @if (api.links().length === 0) {
+                <div class="sheet-empty">NADA GUARDADO AÚN · PEGA EL PRIMER ENLACE</div>
+              }
+            </div>
+            <div class="link-compose">
+              <input
+                class="bc-input bc-input--flat link-input"
+                [ngModel]="linkText()"
+                (ngModelChange)="linkText.set($event)"
+                (keydown.enter)="addLink()"
+                placeholder="airbnb.co.m/… · pega y entra"
+                spellcheck="false"
+                aria-label="Nuevo enlace"
+              />
+              <button class="note-add" (click)="addLink()">GUARDAR ENLACE</button>
+            </div>
+            <div class="sheet-foot">VISIBLE PARA TODO EL ESPACIO · SE BORRA CON LA SALA</div>
+          } @else {
+            <div class="stack-8">
+              @for (l of state.links(); track l.id) {
+                <div class="link">
+                  <span
+                    class="link-icon"
+                    [style.background]="l.tone === 'accent' ? 'var(--accent-soft)' : 'var(--sand)'"
+                    ><app-pop-icon [name]="l.icon" [size]="15"
+                  /></span>
+                  <span class="link-body">
+                    <span class="link-title">{{ l.title }}</span>
+                    <span class="link-url">{{ l.url }}</span>
+                  </span>
+                  <app-pop-icon class="link-arrow" name="share" [size]="14" />
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- ══ ARCHIVOS ══ -->
+        @case ('files') {
+          <div class="files">
+            <div class="files-ghost"><app-ghost icon="📁" [size]="44" /></div>
+            <div class="files-title">Los archivos sueltos no están en esta versión</div>
+            <p class="files-sub">Las fotos y los recuerdos del grupo se guardan en la galería.</p>
+            @if (api.connected()) {
+              <button class="btn-accent btn-54" (click)="goTo('/galeria')">Abrir la galería</button>
+            }
+          </div>
+        }
+
+        <!-- ══ PERSONAS ══ -->
+        @case ('people') {
+          @if (api.connected()) {
+            <div class="hc-head">
+              <span class="dec-eyebrow">CENTRO DE CONTROL · LA SALA VIVA</span>
+              <span class="dec-q">Quiénes están</span>
+              <span class="dec-count"
+                >{{ personasN() }} EN LA SALA · {{ onlineN() }} EN LÍNEA AHORA</span
+              >
+            </div>
+            <button class="btn-white btn-54" (click)="checkinFromSheet()">
+              {{ api.me()?.checkin_at ? 'LLEGADA REGISTRADA' : 'Registro de llegada · check-in' }}
+            </button>
+          }
+          <div class="stack-8">
+            @for (p of people(); track p.memberId) {
+              <div class="person">
+                <span class="person-avatar" [style.background]="p.color">{{ p.initial }}</span>
+                <span
+                  [class.person-online]="p.online"
+                  class="presence-dot"
+                  [title]="p.online ? 'En línea' : 'Desconectada'"
+                ></span>
+                <span class="person-body">
+                  <span class="person-name">{{ p.name }}</span>
+                  <span class="person-role">{{ p.role }}{{ p.online ? ' · EN LÍNEA' : '' }}</span>
+                </span>
+                @if (api.connected()) {
+                  @if (api.isHost() && !p.isMe && p.roleKey === 'guest') {
+                    <div class="manage-pair">
+                      <button class="manage" (click)="promoteMember(p)">
+                        {{ p.role.startsWith('ANFITRIÓN CO') ? 'REVERTIR' : 'CO-ANFITRIÓN' }}
+                      </button>
+                      <button class="manage manage--danger" (click)="revokeMember(p)">
+                        RETIRAR
+                      </button>
+                    </div>
+                  } @else if (api.isHost() && !p.isMe) {
+                    <div class="manage-pair">
+                      <button class="manage manage--host" (click)="transferHost(p)">
+                        ANFITRIÓN <app-pop-icon name="arrow" [size]="12" />
+                      </button>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+          @if (api.connected() && api.isHost()) {
+            <div class="access-box">
+              <div class="access-head">
+                <div class="label-mono">ACCESOS · {{ inviteCount() }} ACTIVOS</div>
+              </div>
+              <!-- POPLINK: un enlace lleva su PROPÓSITO (§15.4) -->
+              <div class="pl-eyebrow">CREA UN ENLACE CON PROPÓSITO</div>
+              <div class="pl-expiry" role="radiogroup" aria-label="Caducidad del enlace">
+                @for (e of expiryOptions; track e.label) {
+                  <button
+                    class="pl-expiry-opt"
+                    role="radio"
+                    [attr.aria-checked]="inviteExpiry() === e.hours"
+                    [class.on]="inviteExpiry() === e.hours"
+                    (click)="inviteExpiry.set(e.hours)"
+                  >
+                    {{ e.label }}
+                  </button>
+                }
+              </div>
+              <div class="pl-chips">
+                @for (p of purposes; track p.kind) {
+                  <button
+                    class="pl-chip"
+                    [disabled]="invitesLoading()"
+                    [title]="p.hint"
+                    (click)="newInvite(p.kind)"
+                  >
+                    <span class="pl-chip-tag">{{ p.tag }}</span>
+                    <span class="pl-chip-hint">{{ p.hint }}</span>
+                  </button>
+                }
+              </div>
+              @if (api.lastLink(); as last) {
+                <div class="pl-last">
+                  <div class="pl-last-head">
+                    {{
+                      last.copied
+                        ? 'COPIADO · ENLACE ' + kindTag(last.kind)
+                        : 'ENLACE ' + kindTag(last.kind) + ' · CÓPIALO DE AQUÍ'
+                    }}
+                  </div>
+                  <div class="pl-last-url">{{ last.url }}</div>
+                  <div class="pl-last-foot">SE VE UNA SOLA VEZ · AL CERRAR LA HOJA DESAPARECE</div>
+                </div>
+              }
+              <div class="stack-8">
+                @for (i of api.invites(); track i.id) {
+                  <div class="access-row">
+                    <span class="access-meta">
+                      <span class="access-tag">{{ kindTag(i.kind) }} · {{ revokedLabel(i) }}</span>
+                      <span class="access-stackinfo"
+                        >{{ usesLabel(i) }} · {{ i.created_by_name
+                        }}{{ i.expires_at ? ' · caduca ' + expiryText(i.expires_at) : '' }}</span
+                      >
+                    </span>
+                    @if (!i.revoked_at || i.unusable === 'invitation_expired') {
+                      <span class="manage-pair">
+                        <button
+                          class="manage"
+                          [disabled]="invitesLoading()"
+                          [attr.aria-label]="'Regenerar enlace ' + kindTag(i.kind)"
+                          (click)="regenerateInvite(i.id)"
+                        >
+                          Regenerar
+                        </button>
+                        @if (!i.revoked_at) {
+                          <button class="manage manage--danger" (click)="revokeInvite(i.id)">
+                            Revocar
+                          </button>
+                        }
+                      </span>
+                    }
+                  </div>
+                }
+                @if (api.invites().length === 0) {
+                  <div class="sheet-empty">
+                    @if (api.space()?.access_mode === 'por_invitacion') {
+                      Este espacio es solo con invitación · crea un enlace de entrada para compartir
+                    } @else {
+                      El enlace principal es el código de la sala · crea enlaces extra para
+                      restringir o regalar
+                    }
+                  </div>
+                }
+              </div>
+              <div class="where-foot">
+                EL TOKEN SOLO SE VE AL CREAR · LA LISTA REGISTRA LOS USOS
+              </div>
+            </div>
+          }
+          <div class="where-box">
+            <div class="label-mono">¿DÓNDE ESTÁ TODO EL MUNDO?</div>
+            <div class="where">
+              @if (api.connected()) {
+                @for (g of whereReal(); track g.label) {
+                  <div class="where-group">
+                    <span class="where-dot" [style.background]="g.dot"></span>
+                    <span class="where-count">{{ g.count }}</span>
+                    <span class="where-label">{{ g.label }}</span>
+                  </div>
+                }
+              } @else {
+                @for (g of whereGroups; track g.label) {
+                  <div class="where-group">
+                    <span class="where-dot" [style.background]="g.dot"></span>
+                    <span class="where-count">{{ g.count }}</span>
+                    <span class="where-label">{{ g.label }}</span>
+                  </div>
+                }
+              }
+            </div>
+            <div class="where-foot">
+              {{
+                api.connected()
+                  ? 'La presencia indica quién tiene el espacio abierto. Gestiona tu llegada y ubicación desde Personas.'
+                  : 'MANUAL Y VOLUNTARIO · SIN GPS'
+              }}
+            </div>
+          </div>
+          @if (api.connected()) {
+            <div class="perm-toggle">
+              <div class="perm-texts">
+                <div class="perm-title">Tu contenido, tu decisión</div>
+                <div class="perm-sub">
+                  Puedes cambiar quién ve tus notas y enlaces desde sus opciones.
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="perm-toggle">
+              <div class="perm-texts">
+                <div class="perm-title">Invitados pueden subir fotos</div>
+                <div class="perm-sub">PERMISO DEL ANFITRIÓN</div>
+              </div>
+              <button
+                class="perm-switch"
+                role="switch"
+                aria-label="Invitados pueden subir fotos"
+                [attr.aria-checked]="state.perm()"
+                [style.background]="state.perm() ? state.accent() : 'rgb(var(--ink-rgb) / .16)'"
+                [style.justify-content]="state.perm() ? 'flex-end' : 'flex-start'"
+                (click)="state.togglePerm()"
+              >
+                <span class="perm-knob"></span>
+              </button>
+            </div>
+          }
+        }
+
+        <!-- ══ ACTIVIDAD (real: feed del servidor) ══ -->
+        @case ('activity') {
+          @if (api.connected()) {
+            <div class="stack-11">
+              @for (a of realFeed(); track a.id) {
+                <div class="activity-row">
+                  <span class="activity-avatar" [style.background]="a.color">{{ a.initial }}</span>
+                  <span class="activity-text">{{ a.text }}</span>
+                  <span class="activity-when">{{ a.when }}</span>
+                </div>
+              }
+              @if (realFeed().length === 0) {
+                <div class="sheet-empty">
+                  LA SALA EMPIEZA A VIVIR AHORA · CADA ACCIÓN QUEDA AQUÍ
+                </div>
+              }
+            </div>
+            <div class="sheet-foot-2">ESTO NO ES UN CHAT<br />SOLO LO QUE PASA EN LA SALA</div>
+          } @else {
+            <div class="stack-11">
+              @for (a of state.activity(); track a.id) {
+                <div class="activity-row">
+                  <span class="activity-avatar" [style.background]="a.color">{{ a.initial }}</span>
+                  <span class="activity-text">{{ a.text }}</span>
+                  <span class="activity-when">{{ a.when }}</span>
+                </div>
+              }
+            </div>
+            <div class="sheet-foot-2">ESTO NO ES UN CHAT<br />SOLO LO QUE PASA EN LA SALA</div>
+          }
+        }
+
+        <!-- ══ BROADCAST (FASE A — real) ══ -->
+        @case ('broadcast') {
+          <div class="sheet-meta">SIGUE SIENDO UN ANUNCIO · NO UN CHAT</div>
+          <div class="stack-8">
+            <div class="kind-row">
+              <button
+                class="kind-chip"
+                [style.background]="bcKind() === 'anuncio' ? 'var(--accent-soft)' : 'var(--paper)'"
+                [style.border-color]="
+                  bcKind() === 'anuncio' ? state.accent() : 'rgb(var(--ink-rgb) / .1)'
+                "
+                (click)="setKind('anuncio')"
+              >
+                <span class="kind-emoji"><app-pop-icon name="megaphone" [size]="14" /></span>Anuncio
+              </button>
+              <button
+                class="kind-chip"
+                [style.background]="bcKind() === 'cambio' ? 'var(--accent-soft)' : 'var(--paper)'"
+                [style.border-color]="
+                  bcKind() === 'cambio' ? state.accent() : 'rgb(var(--ink-rgb) / .1)'
+                "
+                (click)="setKind('cambio')"
+              >
+                <span class="kind-emoji"><app-pop-icon name="arrow" [size]="14" /></span>Cambio de
+                planes
+              </button>
+            </div>
+            <textarea
+              class="bc-input"
+              [ngModel]="bcText()"
+              (ngModelChange)="bcText.set($event)"
+              rows="3"
+              maxlength="280"
+              placeholder="¿Qué debe saber todo el espacio ahora?"
+              spellcheck="false"
+            ></textarea>
+            <button class="btn-accent btn-54" (click)="publishBroadcast()">
+              {{ bcSending() ? 'Publicando…' : 'Publicar al espacio' }}
+            </button>
+          </div>
+          <div class="sheet-foot">EN VIVO · LLEGA A LAS {{ personasN() }} PERSONAS DEL ESPACIO</div>
+        }
+
+        <!-- ══ AÑADIR ══ -->
+        @case ('add') {
+          <div class="add-grid">
+            @for (o of addOptions(); track o.label) {
+              <button class="add-tile" (click)="o.act()">
+                <span class="add-icon"><app-pop-icon [name]="o.icon" [size]="20" /></span>
+                <span class="add-labels">
+                  <span class="add-label">{{ o.label }}</span>
+                  <span class="add-sub">{{ o.sub }}</span>
+                </span>
+              </button>
+            }
+          </div>
+          <div class="sheet-foot">TODO SE BORRA CON LA SALA</div>
+        }
+
+        <!-- ══ MOMENTS (real: historia con eventos del servidor) ══ -->
+        @case ('moments') {
+          @if (api.connected()) {
+            <div class="sheet-meta">LA HISTORIA AUTOMÁTICA · 100% HECHOS REALES</div>
+            <div class="m-line">
+              @for (m of realMoments(); let i = $index; track m.id) {
+                <div class="moment">
+                  <span class="m-time">{{ m.time }}</span>
+                  <span class="m-rail">
+                    <span class="m-dot" [style.background]="state.accent()"></span>
+                    <span class="m-line-rail"></span>
+                  </span>
+                  <span class="m-body">
+                    <span class="m-text-row">
+                      <span class="m-icon"><app-pop-icon [name]="m.icon" [size]="16" /></span>
+                      <span
+                        class="m-text"
+                        [style.font-weight]="m.badge || i === 0 ? '800' : '600'"
+                        [style.font-size]="m.badge || i === 0 ? '19px' : '16.5px'"
+                        >{{ m.text }}</span
+                      >
+                    </span>
+                    @if (m.badge) {
+                      <span class="m-badge">{{ m.badge }}</span>
+                    }
+                  </span>
+                </div>
+              }
+              @if (realMoments().length === 0) {
+                <div class="sheet-empty">SIN HISTORIA AÚN · HAZ ALGO Y ESTO SE CONSTRUYE SOLO</div>
+              }
+            </div>
+            <button class="btn-accent btn-54" (click)="goRecap()">Ver el recap del espacio</button>
+          } @else {
+            <div class="sheet-meta">LA HISTORIA AUTOMÁTICA DE ESTE ESPACIO</div>
+            <div class="m-line">
+              @for (m of state.momentsReversed(); let i = $index; track m.time + m.text) {
+                <div class="moment">
+                  <span class="m-time">{{ m.time }}</span>
+                  <span class="m-rail">
+                    <span class="m-dot" [style.background]="state.accent()"></span>
+                    <span class="m-line-rail"></span>
+                  </span>
+                  <span class="m-body">
+                    <span class="m-text-row">
+                      <span class="m-icon"><app-pop-icon [name]="m.icon" [size]="16" /></span>
+                      <span class="m-text" [class.is-milestone]="m.milestone || i === 0">{{
+                        m.text
+                      }}</span>
+                    </span>
+                    @if (m.milestone) {
+                      <span class="m-badge">{{ m.milestone }}</span>
+                    }
+                  </span>
+                </div>
+              }
+            </div>
+            <button class="btn-accent btn-54" (click)="goRecap()">Ver el recap del espacio</button>
+          }
+        }
+
+        <!-- ══ LUGARES ══ -->
+        @case ('places') {
+          @if (api.connected()) {
+            <div class="files">
+              <div class="files-ghost"><app-ghost icon="📍" [size]="44" /></div>
+              <div class="files-title">Los lugares están en POPMAP</div>
+              <p class="files-sub">El mapa del grupo con lugares, fotos e historias.</p>
+              <button class="btn-accent btn-54" (click)="goTo('/popmap')">Abrir POPMAP</button>
+            </div>
+          } @else {
+            <div class="stack-8">
+              @for (p of state.places(); track p.id) {
+                <div class="place">
+                  <div class="place-head">
+                    <div class="place-info">
+                      <div class="place-label">
+                        <app-pop-icon [name]="p.icon" [size]="15" /> {{ p.label }}
+                      </div>
+                      <div class="place-detail">{{ p.detail }}</div>
+                    </div>
+                    <span class="place-time">{{ p.time || '—' }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- ══ GASTOS ══ -->
+        @case ('expenses') {
+          @if (api.connected()) {
+            <div class="files">
+              <div class="files-ghost"><app-ghost icon="💸" [size]="44" /></div>
+              <div class="files-title">La cuenta compartida no está en esta versión</div>
+              <p class="files-sub">
+                No mostramos un total inventado. Por ahora, anótenla en una nota del espacio.
+              </p>
+            </div>
+          } @else {
+            <div class="expense-head">
+              <div>
+                <div class="label-cream">TOTAL DEL VIAJE</div>
+                <div class="expense-total">$500.000</div>
+              </div>
+              <div class="expense-share">$62.500 POR PERSONA</div>
+            </div>
+            <div class="stack-8">
+              @for (e of state.expenses(); track e.id) {
+                <div class="expense">
+                  <div class="expense-row">
+                    <span class="expense-label"
+                      ><app-pop-icon [name]="e.icon" [size]="15" /> {{ e.label }}</span
+                    >
+                    <span class="expense-amount">{{ e.amount }}</span>
+                  </div>
+                  <div class="expense-payer">{{ e.payer }} pagó</div>
+                  <div class="expense-split">PARA {{ e.split }}</div>
+                </div>
+              }
+            </div>
+            <div class="sheet-foot-2">
+              SOLO PARA NO PERDER LA CUENTA<br />NO ES UNA APP DE PAGOS
+            </div>
+          }
+        }
+
+        <!-- ══ ¿QUIÉN PUEDE? ══ -->
+        @case ('whocan') {
+          @if (api.connected()) {
+            <div class="files">
+              <div class="files-ghost"><app-ghost icon="🙋" [size]="44" /></div>
+              <div class="files-title">"¿Quién puede?" no está en esta versión</div>
+              <p class="files-sub">
+                Para pedir algo al grupo, publica un anuncio o lanza un Ready Check.
+              </p>
+            </div>
+          } @else {
+            <div class="stack-9">
+              @for (w of state.whocan(); let idx = $index; track w.id) {
+                <div class="whocan">
+                  <div class="whocan-need">{{ w.need }}</div>
+                  <div class="whocan-who">
+                    {{ w.who.length ? w.who.join(' · ') : 'TODAVÍA NADIE' }}
+                  </div>
+                  <button
+                    class="whocan-btn"
+                    [style.background]="w.me ? state.accent() : 'var(--paper)'"
+                    (click)="state.toggleWhocan(idx)"
+                  >
+                    {{ w.me ? 'Te apuntaste' : 'Me apunto' }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- ══ QR DEL ESPACIO ══ -->
+        @case ('qrs') {
+          <div class="sheet-meta">UN QR PARA CADA COSA · SIN RECORRER LA SALA</div>
+          <div class="stack-8">
+            @for (k of qrKinds; let idx = $index; track k.label) {
+              <button
+                class="qrs"
+                [style.background]="idx === 0 ? 'var(--accent-soft)' : 'var(--paper)'"
+                (click)="openQr()"
+              >
+                <span class="qrs-icon"><app-pop-icon [name]="k.icon" [size]="17" /></span>
+                <span class="qrs-body">
+                  <span class="qrs-label">{{ k.label }}</span>
+                  <span class="qrs-sub">{{ k.sub }}</span>
+                </span>
+                <app-pop-icon class="qrs-mark" name="qr" [size]="17" />
+              </button>
+            }
+          </div>
+          <div class="dropbox">
+            <div class="dropbox-title">Comparte este Popspace</div>
+            @if (api.connected()) {
+              <div class="dropbox-qr"><popspace-qr [data]="api.joinUrl()" /></div>
+              <div class="dropbox-caption">Escanea para entrar · {{ api.shortCode() }}</div>
+            } @else {
+              <div class="dropbox-qr"><popspace-qr [data]="demoUrl" /></div>
+              <div class="dropbox-caption">Demo · abre esta misma demo</div>
+            }
+          </div>
+        }
+
+        <!-- ══ EMPATE ══ -->
+        @case ('tie') {
+          <div class="tie-text">Pizza y Hamburguesa quedaron con 5 votos cada una.</div>
+          <div class="tie-box">
+            <span
+              class="tie-pick"
+              [style.animation]="
+                state.spinning()
+                  ? 'tick .16s linear infinite'
+                  : 'popIn .4s cubic-bezier(.2,.9,.3,1.3) both'
+              "
+              >{{ state.spinPick() || '—' }}</span
+            >
+          </div>
+          <div class="stack-8">
+            <button class="btn-accent btn-56" (click)="state.doSpin()">
+              <app-pop-icon name="bolt" [size]="16" />
+              {{
+                state.spinning()
+                  ? 'Girando…'
+                  : state.spinPick()
+                    ? 'Girar otra vez'
+                    : 'Selección aleatoria'
+              }}
+            </button>
+          </div>
+        }
+
+        <!-- ══ TAKEOUT ══ -->
+        @case ('takeout') {
+          <div class="sheet-meta">DESPUÉS DEL CIERRE YA NO ESTARÁ AQUÍ</div>
+          <div class="stack-8">
+            @for (t of takeout(); track t.label) {
+              <button class="take" (click)="t.act()">
+                <span class="take-icon"><app-pop-icon [name]="t.icon" [size]="17" /></span>
+                <span class="take-body">
+                  <span class="take-label">{{ t.label }}</span>
+                  <span class="take-sub">{{ t.sub }}</span>
+                </span>
+                <app-pop-icon class="take-arrow" name="download" [size]="15" />
+              </button>
+            }
+          </div>
+        }
+
+        <!-- ══ EXTENDER ══ -->
+        @case ('extend') {
+          <div class="sheet-meta">DECIDE EL ANFITRIÓN</div>
+          <div class="stack-8">
+            @for (o of extendOptions(); track o.label) {
+              <button class="extend" (click)="extendTime(o.secs, o.label)">
+                <span class="extend-texts">
+                  <span class="extend-label">{{ o.label }}</span>
+                  <span class="extend-sub">{{ o.sub }}</span>
+                </span>
+                <span class="extend-plus">＋</span>
+              </button>
+            }
+          </div>
+          <button class="dashed-add" (click)="openFeature('/decisiones')">
+            PREGUNTAR AL GRUPO PRIMERO
+          </button>
+        }
+
+        <!-- ══ ACCESO ══ -->
+        @case ('access') {
+          <div class="stack-8" role="radiogroup" aria-label="Quién entra">
+            @for (m of accessModes; track m.key) {
+              <button
+                class="access"
+                role="radio"
+                [attr.aria-checked]="accessMode() === m.key"
+                [disabled]="api.connected() && !api.isOwner()"
+                [style.background]="accessMode() === m.key ? 'var(--accent-soft)' : 'var(--paper)'"
+                [style.border-color]="
+                  accessMode() === m.key ? state.accent() : 'rgb(var(--ink-rgb) / .1)'
+                "
+                (click)="setAccess(m.key)"
+              >
+                {{ m.label
+                }}<span>
+                  @if (accessMode() === m.key) {
+                    <app-pop-icon name="check" [size]="13" />
+                  }
+                </span>
+              </button>
+            }
+          </div>
+          <div class="surprise-row">
+            <div class="perm-texts">
+              <div class="perm-title">Fotos sorpresa</div>
+              <div class="perm-sub">El álbum se revela al final</div>
+            </div>
+            <button
+              class="surprise-switch"
+              role="switch"
+              [attr.aria-checked]="surpriseOn()"
+              [disabled]="api.connected() && !api.isOwner()"
+              [style.background]="surpriseOn() ? state.accent() : 'rgb(var(--ink-rgb) / .07)'"
+              (click)="toggleSurprise()"
+            >
+              {{ surpriseOn() ? 'Activadas' : 'Activar' }}
+            </button>
+          </div>
+          @if (api.connected() && !api.isOwner()) {
+            <p class="files-sub">Solo el anfitrión cambia quién entra.</p>
+          }
+        }
+
+        <!-- ══ TIEMPO ══ -->
+        @case ('timer') {
+          <div class="timer">
+            <popspace-ring [size]="122" [stroke]="8" [light]="true" />
+            <div class="timer-count">
+              {{ api.connected() ? api.expiryText() : state.countdown() }}
+            </div>
+            <div class="timer-caption">HASTA QUE DESAPAREZCA</div>
+          </div>
+          <div class="stack-8">
+            <button
+              class="btn-accent btn-56"
+              [style.fontSize]="'15.5px'"
+              [style.fontFamily]="'inherit'"
+              (click)="
+                extendTime(
+                  api.connected() ? 7 * 86400 : 86400,
+                  api.connected() ? '+7 DÍAS' : '+24 H'
+                )
+              "
+            >
+              {{
+                api.connected()
+                  ? 'Extender · 7 días'
+                  : state.extended()
+                    ? 'Extender otras 24 horas'
+                    : 'Extender 24 horas'
+              }}
+            </button>
+            <button class="btn-white btn-56" (click)="goClosing()">
+              Guardar contenido antes del cierre
+            </button>
+            <button class="btn-ghost btn-52" (click)="goFinished()">DEJAR QUE DESAPAREZCA</button>
+          </div>
+          @if (api.connected()) {
+            <div class="sheet-foot">EL RELOJ ES DEL SERVIDOR · CADA CLIENTE VE LO MISMO</div>
+          }
+        }
+      }
+    </div>
+  </div>
+}

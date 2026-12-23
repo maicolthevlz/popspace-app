@@ -1,0 +1,181 @@
+// POP CINEMA — sala oscura: negro de proyección, marfil de pantalla y ámbar de proyector.
+$black: var(--cinema-black, #0b0a09);
+$ivory: var(--cinema-ivory, #f3ebdd);
+$amber: var(--cinema-amber, #f2b544);
+$card: #17140f;
+$line: rgb(243 235 221 / .14);
+$soft: rgb(243 235 221 / .66);
+
+:host {
+  display: block; min-height: 100dvh; background: $black; color: $ivory;
+  font-family: var(--font-sans, system-ui);
+}
+.cn { max-width: 620px; margin: 0 auto; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); }
+
+.cn-top {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: calc(16px + env(safe-area-inset-top)) 18px 26px;
+  border-bottom: 1px solid $line;
+  background: radial-gradient(120% 90% at 85% 0%, rgb(242 181 68 / .2), transparent 60%);
+}
+.cn-round {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid $line;
+  background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer;
+}
+.cn-brand { min-width: 0; }
+.cn-kicker { font: 700 12px/1 var(--font-sans, system-ui); letter-spacing: .22em; color: $amber; }
+.cn-title { margin: 8px 0 0; font: 600 29px/1.04 var(--font-display, Georgia, serif); }
+.cn-title em { font-style: italic; color: $amber; }
+.cn-title--studio { font-size: 22px; overflow-wrap: anywhere; }
+.cn-sub { display: block; margin-top: 6px; font-size: 13px; color: $soft; }
+
+.cn-note {
+  margin: 12px 16px 0; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.4;
+  &.is-error { background: #3a1712; color: #ffc9bd; }
+  &.is-ok { background: #33270f; color: #ffe3a8; }
+}
+.cn-flat { margin: 0 0 12px; }
+.cn-link { margin-left: 6px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+%btn {
+  min-height: 46px; padding: 0 20px; border-radius: 999px; border: 0; cursor: pointer;
+  font: 700 14px/1 var(--font-sans, system-ui);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  &:disabled { opacity: .4; cursor: not-allowed; }
+}
+.cn-btn { @extend %btn; background: $ivory; color: $black; }
+.cn-btn--amber { background: $amber; }
+.cn-ghost {
+  @extend %btn; min-height: 40px; padding: 0 14px; background: transparent; color: $ivory; border: 1px solid $line;
+  &.is-danger { color: #ff9a86; }
+}
+
+.cn-skeleton { height: 280px; margin: 20px 16px; border-radius: 18px; background: $card; animation: cn-pulse 1.4s ease-in-out infinite; }
+@keyframes cn-pulse { 50% { opacity: .55; } }
+.cn-empty { padding: 36px 22px; h2 { font: 600 22px/1.2 var(--font-display, serif); margin: 0 0 8px; } p { color: $soft; } }
+
+.cn-h { margin: 0 0 6px; font: 600 20px/1.2 var(--font-display, Georgia, serif); }
+.cn-lead { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; color: $soft; }
+.cn-pad { padding: 14px 18px 0; }
+.cn-label { font: 700 12px/1 var(--font-sans, system-ui); letter-spacing: .14em; text-transform: uppercase; color: $soft; }
+.cn-warn { margin: 0 0 10px; font-size: 13px; color: $amber; }
+
+// Cinema Finale: una marquesina, no una tarjeta más.
+.cn-finale {
+  position: relative; margin: 22px 16px 0; padding: 22px 20px 20px 66px;
+  border: 1px solid rgb(242 181 68 / .45); border-radius: 4px;
+  background: linear-gradient(180deg, rgb(242 181 68 / .09), transparent);
+  h2 { margin: 0 0 6px; font: italic 600 24px/1.1 var(--font-display, Georgia, serif); color: $amber; }
+  p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: $soft; }
+}
+.cn-reel {
+  position: absolute; left: 18px; top: 22px; width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid $amber; background: radial-gradient(circle, $amber 0 3px, transparent 4px);
+  animation: cn-spin 6s linear infinite;
+  &::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 2px dotted rgb(242 181 68 / .7); }
+}
+@keyframes cn-spin { to { transform: rotate(360deg); } }
+
+.cn-new, .cn-list { padding: 28px 16px 0; }
+
+// Seis estilos como una lista de créditos, numerados.
+.cn-styles { list-style: none; margin: 8px 0 18px; padding: 0; border-top: 1px solid $line; }
+.cn-style {
+  width: 100%; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: baseline;
+  padding: 14px 4px; border: 0; border-bottom: 1px solid $line; background: none; color: inherit; text-align: left; cursor: pointer;
+  &.is-on { background: linear-gradient(90deg, rgb(242 181 68 / .14), transparent 80%); }
+  &.is-on .cn-style-n { color: $black; background: $amber; }
+}
+.cn-style-n {
+  grid-row: span 2; align-self: center; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 12px/1 var(--font-sans, system-ui); border: 1px solid $line;
+}
+.cn-style-name { font: 600 19px/1.15 var(--font-display, Georgia, serif); }
+.cn-style-line { font-size: 13px; color: $soft; }
+.cn-style[data-style='party'] .cn-style-name { font-family: var(--font-display, sans-serif); text-transform: uppercase; letter-spacing: .02em; }
+.cn-style[data-style='nostalgia'] .cn-style-name, .cn-style[data-style='story'] .cn-style-name { font-style: italic; }
+
+.cn-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.cn-seg {
+  display: inline-flex; border: 1px solid $line; border-radius: 999px; padding: 3px; gap: 2px;
+  button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: $soft; font: 600 13px/1 var(--font-sans, system-ui); cursor: pointer; }
+  .is-on { background: $ivory; color: $black; }
+}
+
+.cn-list ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.cn-item {
+  width: 100%; display: grid; gap: 4px; padding: 16px 0; border: 0; border-bottom: 1px solid $line;
+  background: none; color: inherit; text-align: left; cursor: pointer;
+  strong { font: 600 18px/1.2 var(--font-display, Georgia, serif); }
+}
+.cn-item-style { font: 700 12px/1 var(--font-sans, system-ui); letter-spacing: .16em; text-transform: uppercase; color: $amber; }
+.cn-item-meta { font-size: 12.5px; color: $soft; }
+
+// ─────────────────────────── Cinema Studio ───────────────────────────
+.cn-studio { padding: 16px 0 0; }
+.cn-screen {
+  position: relative; margin: 0 auto; background: #000; display: grid; place-items: center;
+  width: min(100%, 360px); aspect-ratio: 9 / 16; box-shadow: 0 20px 60px rgb(0 0 0 / .6);
+  &[data-aspect='16:9'] { width: 100%; aspect-ratio: 16 / 9; }
+  &[data-aspect='1:1'] { width: min(100%, 460px); aspect-ratio: 1; }
+}
+.cn-canvas { width: 100%; height: 100%; display: block; }
+.cn-loading { position: absolute; bottom: 10px; left: 10px; font-size: 12px; padding: 6px 10px; border-radius: 999px; background: rgb(0 0 0 / .65); }
+
+.cn-transport { display: flex; align-items: center; gap: 12px; padding: 14px 16px 6px; }
+.cn-play {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: $amber; color: $black;
+  display: grid; place-items: center; cursor: pointer;
+  &:disabled { opacity: .4; }
+}
+.cn-scrub { flex: 1; min-width: 0; accent-color: $amber; height: 28px; }
+.cn-time { flex: none; font: 600 12px/1 ui-monospace, monospace; color: $soft; font-variant-numeric: tabular-nums; }
+
+// La línea de tiempo: cada escena tan ancha como dura.
+.cn-strip {
+  list-style: none; margin: 8px 0 0; padding: 4px 16px 10px; display: flex; gap: 4px;
+  overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  li { flex: none; scroll-snap-align: start; }
+}
+.cn-chip {
+  width: 100%; min-height: 54px; padding: 8px; border-radius: 6px; border: 1px solid $line; background: $card;
+  color: inherit; text-align: left; cursor: pointer; display: grid; gap: 4px; align-content: start;
+  &.is-on { border-color: $amber; box-shadow: inset 0 -3px 0 $amber; }
+  &.has-problem { border-color: #ff9a86; border-style: dashed; }
+}
+.cn-chip-k { font: 700 12px/1.1 var(--font-sans, system-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-chip-d { font: 600 12px/1 ui-monospace, monospace; color: $soft; }
+
+.cn-scene {
+  margin: 14px 16px 0; padding: 14px 14px 16px; border: 1px solid $line; border-radius: 12px; background: $card;
+  legend { padding: 0 6px; font: 600 15px/1 var(--font-display, Georgia, serif); color: $amber; }
+}
+.cn-field {
+  display: grid; gap: 6px; margin-bottom: 12px;
+  > span { font-size: 12px; font-weight: 700; color: $soft; }
+  input[type='text'], input[type='number'], select, textarea {
+    width: 100%; min-height: 42px; padding: 8px 10px; border-radius: 8px; border: 1px solid $line;
+    background: $black; color: $ivory; font: 15px/1.3 var(--font-sans, system-ui);
+  }
+  textarea { resize: vertical; }
+  input[type='range'] { accent-color: $amber; }
+}
+.cn-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.cn-checks {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+  label { display: inline-flex; gap: 6px; align-items: center; min-height: 36px; padding: 0 10px; border: 1px solid $line; border-radius: 999px; font-size: 13px; }
+}
+.cn-check { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px; }
+.cn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cn-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 14px 16px 0; }
+
+.cn-export { display: grid; gap: 12px; justify-items: start; }
+.cn-progress {
+  width: 100%; height: 8px; border-radius: 999px; background: rgb(243 235 221 / .12); overflow: hidden;
+  span { display: block; height: 100%; background: $amber; transition: width .2s linear; }
+}
+
+:focus-visible { outline: 2px solid $amber; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .cn-reel, .cn-skeleton { animation: none; }
+}

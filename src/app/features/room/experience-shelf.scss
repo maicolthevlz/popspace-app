@@ -1,0 +1,69 @@
+// Dos secciones editoriales: una pieza grande con el color propio de la
+// experiencia y, debajo, filas de anchos desiguales. Nada de cuadrícula fija.
+:host { display: block; }
+
+.xs-notice {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 9px; padding: 11px 12px;
+  border-radius: 14px; background: var(--paper-warm); border: 1px solid var(--line-warm); color: var(--ink);
+  p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.4; }
+  button {
+    flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0;
+    background: var(--surface-inverse); color: var(--on-dark); font: 700 12px/1.1 var(--font-body);
+  }
+  // Identidades fijas: se leen igual en tema claro y oscuro.
+  &[data-kind='radar'] { background: #eef8d2; border-color: #c6f432; color: #10140c; button { background: #10140c; color: #fff; } }
+  &[data-kind='finale'], &[data-kind='finale-ready'] {
+    background: #0b0a09; color: #f3ebdd; border-color: #0b0a09;
+    button { background: #f2b544; color: #0b0a09; }
+  }
+}
+
+.xs-section { margin-top: 22px; }
+.xs-h { margin: 0 0 10px; font: 600 20px/1.1 var(--font-editorial); color: var(--ink); }
+
+.xs-lead {
+  position: relative; width: 100%; display: grid; justify-items: start; gap: 4px;
+  padding: 18px 46px 18px 18px; border: 0; border-radius: 22px 22px 22px 6px; text-align: left;
+  background: var(--xs-color); color: var(--xs-on);
+}
+.xs-lead-icon { margin-bottom: 6px; }
+.xs-lead-name { font: 700 26px/1 var(--font-editorial); letter-spacing: -.01em; }
+.xs-motto { font: italic 500 13px/1.3 var(--font-editorial); opacity: .85; }
+.xs-lead-line { margin-top: 6px; font-size: 12.5px; font-weight: 600; }
+.xs-go { position: absolute; right: 16px; bottom: 18px; }
+
+.xs-rest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.xs-item {
+  flex: 1 1 40%; min-width: 0; min-height: 76px; display: grid; align-content: start; gap: 3px;
+  padding: 11px 12px 12px 14px; border: 1px solid var(--line-warm); border-left: 4px solid var(--xs-color);
+  border-radius: 6px 16px 16px 6px; background: var(--paper-warm); color: var(--ink); text-align: left;
+  // Anchos desiguales: la segunda de cada par es más estrecha.
+  &:nth-child(2n) { flex-basis: 32%; }
+  &:nth-child(3n) { flex-basis: 100%; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+  &:nth-child(3n) .xs-item-icon { grid-row: span 2; }
+  strong { font: 700 16px/1.1 var(--font-editorial); color: var(--ink); }
+  > span:last-child { font-size: 12px; line-height: 1.35; color: var(--ink-soft); }
+}
+.xs-item-icon { color: var(--xs-color); display: inline-grid; }
+
+.xs-empty { margin: 18px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+.xs-custom {
+  margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+  border: 1px dashed var(--line-warm); border-radius: 999px; background: none; color: var(--ink-soft); font: 600 12.5px/1 var(--font-body);
+}
+.xs-edit {
+  margin: 14px 0 0; padding: 12px 14px 14px; border: 1px solid var(--line-warm); border-radius: 16px; background: var(--paper-warm); color: var(--ink);
+  legend { padding: 0 6px; font: 600 16px/1 var(--font-editorial); }
+  p { margin: 0 0 8px; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+  label { display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: 14px; }
+  input { width: 18px; height: 18px; accent-color: var(--danger); }
+}
+.xs-edit-actions { display: flex; gap: 8px; margin-top: 8px; }
+.xs-save, .xs-cancel { min-height: 40px; padding: 0 16px; border-radius: 999px; font: 700 13px/1 var(--font-body); }
+.xs-save { border: 0; background: var(--surface-inverse); color: var(--on-dark); &:disabled { opacity: .5; } }
+.xs-cancel { border: 1px solid var(--line-warm); background: none; color: inherit; }
+.xs-msg { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+
+button { cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }

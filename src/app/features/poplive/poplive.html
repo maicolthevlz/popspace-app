@@ -1,0 +1,197 @@
+<app-experience-tools />
+@if (live.error()) { <p class="experience-live-error" role="status">{{ live.error() }}</p> }
+<div class="pl" [class.pl--display]="displayMode()">
+
+  <header class="pl-top">
+    <button class="pl-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <span class="pl-brand">
+      <span class="pl-brand-pop">POPSPACE</span>
+      <span class="pl-brand-tag">
+        POPLIVE <app-pop-icon name="live" [size]="12" />
+      </span>
+    </span>
+    <button class="pl-round" aria-label="Compartir" (click)="share()">
+      <app-pop-icon name="share" [size]="18" />
+    </button>
+  </header>
+
+  <!-- ══ HERO: EL EVENTO EN VIVO ══ -->
+  <section class="pl-hero">
+    <app-photo class="pl-hero-photo" frame="bleed" ratio="16 / 10" [src]="hero" alt="El grupo en el evento" />
+    <div class="pl-hero-veil"></div>
+    <div class="pl-hero-text">
+      <span class="pl-badges">
+        <span class="pl-live"><i class="pl-dot"></i>EN VIVO</span>
+        <span class="pl-count">
+          <app-pop-icon name="users" [size]="12" /> {{ subtitle() }}
+        </span>
+      </span>
+      <h1 class="hand-title pl-name">{{ state.name() }} {{ state.emoji() }}</h1>
+      <p class="pl-sub">Trivial, encuestas y retos en vivo</p>
+    </div>
+  </section>
+
+  <div class="pl-body">
+
+    <!-- ══ MANDO: CUATRO ACCIONES ══ -->
+    <div class="pl-grid">
+      <button class="pl-act" (click)="openPoll()">
+        <span class="pl-act-disc"><app-pop-icon name="poll" [size]="19" /></span>
+        <span class="pl-act-title">Encuesta en vivo</span>
+        <span class="pl-act-sub">¡Vota ahora!</span>
+      </button>
+
+      <button class="pl-act" (click)="sendPhoto()">
+        <span class="pl-act-disc"><app-pop-icon name="camera" [size]="19" /></span>
+        <span class="pl-act-title">Enviar foto</span>
+        <span class="pl-act-sub">Comparte al instante</span>
+      </button>
+
+      <button class="pl-act" (click)="joinQuiz()">
+        <span class="pl-act-disc"><app-pop-icon name="bolt" [size]="19" /></span>
+        <span class="pl-act-title">Unirme al quiz</span>
+        <span class="pl-act-sub">¡Demuestra lo que sabes!</span>
+      </button>
+
+      <button class="pl-act" (click)="react()">
+        <span class="pl-act-disc"><app-pop-icon name="heart" [size]="19" [solid]="true" /></span>
+        <span class="pl-act-title">Reaccionar</span>
+        <span class="pl-act-sub">Aplausos y celebración</span>
+      </button>
+    </div>
+
+    <div class="experience-reactions" id="live-reactions">
+      @for (emoji of ['🔥', '👏', '❤️', '😎']; track emoji) { <button [attr.aria-label]="'Reaccionar con ' + emoji" (click)="reaction(emoji)">{{ emoji }}</button> }
+    </div>
+    <p class="experience-reaction-feed" aria-live="polite">@for (r of live.data().reactions.slice(-4); track $index) { <span>{{ r.emoji }} {{ r.name }} · </span> }</p>
+    <button class="experience-secondary" (click)="screen()">{{ displayMode() ? 'Volver al teléfono' : 'Abrir pantalla del evento ↗' }}</button>
+    <!-- ══ ÚNETE AL POPLIVE (QR real del espacio) ══ -->
+    <section class="pl-join">
+      <div class="pl-join-qr"><popspace-qr [data]="joinUrl()" /></div>
+      <div class="pl-join-text">
+        <h2 class="pl-join-title">Únete al Poplive</h2>
+        <p class="pl-join-sub">
+          <app-pop-icon name="users" [size]="13" />
+          Escanea el código y participa en la pantalla principal.
+        </p>
+        <span class="pl-join-code">{{ shortCode() }}</span>
+      </div>
+    </section>
+
+    <!-- ══ LA PANTALLA GRANDE ══ -->
+    <section class="pl-screen" id="live-poll">
+      <header class="pl-screen-top">
+        <span class="pl-screen-brand">
+          POPSPACE <span class="pl-screen-tag">POPLIVE</span>
+        </span>
+        <span class="pl-screen-right">
+          <span class="pl-live pl-live--sm"><i class="pl-dot"></i>EN VIVO</span>
+          <span class="pl-screen-n"><app-pop-icon name="users" [size]="12" /> {{ connected() }}</span>
+        </span>
+      </header>
+
+      <h2 class="pl-q">{{ live.data().poll?.question || (api.connected() ? 'Sin encuesta abierta' : '¿Cuál es el mejor plan en ' + state.name() + '?') }}</h2>
+
+      <div class="pl-screen-cols">
+        <!-- Encuesta -->
+        <div class="pl-poll">
+          @for (o of poll(); track o.label; let i = $index) {
+            <button class="pl-opt" [class.is-lead]="live.data().poll?.mine === i || (!api.connected() && i === 0)" [disabled]="live.busy() || live.data().poll?.closed" (click)="vote(i)">
+              <span class="pl-opt-fill" [style.width.%]="o.pct"></span>
+              <app-pop-icon class="pl-opt-ic" [name]="o.icon" [size]="15" />
+              <span class="pl-opt-label">{{ o.label }}</span>
+              <span class="pl-opt-pct">{{ o.pct }}%</span>
+            </button>
+          }
+          @if (api.connected()) {
+            <p class="pl-declared">{{ live.data().poll?.total || 0 }} votos · {{ live.data().poll?.closed ? 'Encuesta cerrada' : 'Toca una opción para votar' }}</p>
+            @if (api.isHost()) {
+              <button class="experience-secondary" (click)="live.open('poll')">Nueva encuesta</button>
+              @if (live.data().poll && !live.data().poll?.closed) { <button class="experience-secondary" (click)="live.act('/poll/close', {})">Cerrar votación</button> }
+            }
+          } @else { <p class="pl-declared">Vista de muestra · entra a un espacio para votar con tu grupo</p> }
+        </div>
+
+        <!-- Marcador -->
+        <div class="pl-board">
+          <h3 class="pl-board-head">
+            <app-pop-icon name="trophy" [size]="15" /> Leaderboard (Quiz)
+          </h3>
+          @if (!board().length) {
+            <p class="pl-wall-empty">Todavía no hay puntos. Aparecen cuando el grupo juega en POPPLAY.</p>
+          }
+          @for (b of board(); track b.name; let i = $index) {
+            <div class="pl-board-row">
+              <span class="pl-board-n" [class]="'is-' + (i + 1)">{{ i + 1 }}</span>
+              <app-photo class="pl-board-face" frame="avatar" ratio="1" [src]="avatar(b.name)" [alt]="b.name" />
+              <span class="pl-board-name">{{ b.name }}</span>
+              <span class="pl-board-pts">{{ b.pts }} pts</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Muro del público -->
+      <h3 class="pl-wall-head">
+        <app-pop-icon name="camera" [size]="15" /> Muro del público
+      </h3>
+      @if (wallEmpty()) {
+        <p class="pl-wall-empty">
+          Todavía no hay fotos en este espacio. Dispara un Popshot y el muro se llena solo.
+        </p>
+      } @else {
+        <div class="pl-wall">
+          @for (p of wall(); track p + $index) {
+            <app-photo class="pl-wall-tile" frame="card" ratio="1" [src]="p" alt="Foto del público" />
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ══ LO QUE DE VERDAD ESTÁ PASANDO ══ -->
+    <section class="pl-card">
+      <header class="pl-card-top">
+        <span class="pl-card-title">
+          <app-pop-icon name="live" [size]="16" /> Lo que está pasando
+        </span>
+        <span class="pl-card-sub">HISTORIAL REAL</span>
+      </header>
+      @if (feed().length) {
+        @for (f of feed(); track f.text + f.when) {
+          <article class="pl-feed">
+            <span class="pl-feed-ic"><app-pop-icon [name]="f.icon" [size]="15" /></span>
+            <span class="pl-feed-text">{{ f.text }}</span>
+            <span class="pl-feed-when">{{ f.when }}</span>
+          </article>
+        }
+      } @else {
+        <p class="pl-empty">
+          {{ api.connected()
+            ? 'Todavía no ha pasado nada en este espacio.'
+            : 'Aquí aparece el historial real del servidor. Entra con un código para verlo.' }}
+        </p>
+      }
+    </section>
+
+    <ul class="pl-check">
+      <li><app-pop-icon name="check" [size]="13" [stroke]="2.6" /> Encuestas en vivo </li>
+      <li><app-pop-icon name="check" [size]="13" [stroke]="2.6" /> Quizzes colectivos </li>
+      <li><app-pop-icon name="check" [size]="13" [stroke]="2.6" /> Fotos del momento </li>
+      <li><app-pop-icon name="check" [size]="13" [stroke]="2.6" /> Ranking en tiempo real </li>
+    </ul>
+
+    
+  </div>
+
+  <!-- ══ NAVEGACIÓN ══ -->
+  <nav class="pl-nav">
+    @for (t of tabs; track t.key) {
+      <button class="pl-nav-btn" [class.is-on]="tab() === t.key" (click)="pickTab(t.key)">
+        <app-pop-icon [name]="t.icon" [size]="20" />
+        <span>{{ t.label }}</span>
+      </button>
+    }
+  </nav>
+</div>

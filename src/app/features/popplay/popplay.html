@@ -1,0 +1,222 @@
+<app-experience-tools />
+@if (live.error()) { <p class="experience-live-error" role="status">{{ live.error() }}</p> }
+<div class="pp2">
+
+  <header class="pp2-top">
+    <button class="pp2-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <span class="pp2-brand">
+      <span class="pp2-brand-pop">POPSPACE</span>
+      <span class="pp2-brand-tag">
+        PopPlay <app-pop-icon name="game" [size]="13" />
+      </span>
+    </span>
+    <button class="pp2-round" aria-label="Compartir" (click)="share()">
+      <app-pop-icon name="share" [size]="18" />
+    </button>
+  </header>
+
+  <!-- ══ HERO ══ -->
+  <section class="pp2-hero">
+    <app-photo class="pp2-hero-photo" frame="bleed" ratio="16 / 10" [src]="hero" alt="Portada del espacio" />
+    <div class="pp2-hero-veil"></div>
+    <div class="pp2-hero-text">
+      <h1 class="hand-title pp2-hero-title">PopPlay</h1>
+      <p class="pp2-hero-sub">Juegos y retos del evento</p>
+    </div>
+  </section>
+
+  <div class="pp2-body">
+
+    <!-- ══ QUIÉN JUEGA ══ -->
+    <div class="pp2-players">
+      <span class="pp2-faces">
+        @for (f of faces(); track f.name) {
+          <app-photo class="pp2-face" frame="avatar" ratio="1" [src]="f.photo" [alt]="f.name" />
+        }
+      </span>
+      <span class="pp2-players-line">
+        <i class="pp2-live-dot"></i>{{ players() }} personas en el espacio
+      </span>
+    </div>
+
+    <!-- ══ PESTAÑAS ══ -->
+    <nav class="pp2-tabs" role="tablist">
+      @for (t of tabs; track t.key) {
+        <button class="pp2-tab" role="tab" [class.is-on]="tab() === t.key"
+                [attr.aria-selected]="tab() === t.key" (click)="pickTab(t.key)">
+          <app-pop-icon [name]="t.icon" [size]="17" />
+          <span>{{ t.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <!-- ══ JUEGOS ══ -->
+    @if (tab() === 'juegos') {
+      <section class="pp2-card">
+        <h2 class="pp2-card-title">Juegos disponibles</h2>
+        @for (g of games; track g.key) {
+          <button class="pp2-game" (click)="play(g.key)">
+            <span class="pp2-game-ic">
+              <app-pop-icon [name]="g.icon" [size]="18" />
+            </span>
+            <span class="pp2-game-text">
+              <span class="pp2-game-title">{{ g.title }}</span>
+              <span class="pp2-game-sub">{{ g.sub }}</span>
+            </span>
+            <app-pop-icon class="pp2-game-chev" name="chev" [size]="16" />
+          </button>
+        }
+      </section>
+
+      <!-- Reto activo: el reloj corre de verdad -->
+      <section class="pp2-challenge">
+        <app-photo class="pp2-challenge-photo" frame="card" ratio="16 / 9" [src]="hero" alt="Reto del día" />
+        <div class="pp2-challenge-body">
+          <span class="pp2-challenge-tag">Reto activo</span>
+          <h3 class="pp2-challenge-title">
+            Reto foto del día <app-pop-icon name="camera" [size]="15" />
+          </h3>
+          <p class="pp2-challenge-sub">{{ challengeText() }}</p>
+          <div class="pp2-timer">
+            <span class="pp2-timer-value">{{ challengeLeft() }}</span>
+            <span class="pp2-timer-label">{{ api.connected() ? 'Hasta que cierre el espacio' : 'Tiempo restante' }}</span>
+          </div>
+          <button class="pp2-cta" (click)="joinChallenge()">
+            ¡Participar ahora! <app-pop-icon name="arrow" [size]="15" />
+          </button>
+        </div>
+      </section>
+    }
+
+    <!-- ══ MARCADOR ══ -->
+    @if (tab() === 'marcador') {
+      <section class="pp2-card">
+        <header class="pp2-card-top">
+          <h2 class="pp2-card-title pp2-card-title--flush">
+            <app-pop-icon name="trophy" [size]="17" /> Marcador
+          </h2>
+          <span class="pp2-mine">Tus puntos: <b>{{ myPoints() }}</b></span>
+        </header>
+        @if (board().length === 0) {
+          <p class="pp2-empty">Todavía nadie tiene puntos. Juega una trivia o marca tu bingo.</p>
+        }
+        @for (b of board(); track b.name; let i = $index) {
+          <div class="pp2-board-row">
+            <span class="pp2-board-n" [class]="'is-' + (i + 1)">{{ i + 1 }}</span>
+            <app-photo class="pp2-board-face" frame="avatar" ratio="1" [src]="avatar(b.name)" [alt]="b.name" />
+            <span class="pp2-board-name">{{ b.name }}</span>
+            <span class="pp2-board-pts" [class.is-top]="i === 0">{{ b.pts }} pts</span>
+            @if (i === 0) { <app-pop-icon class="pp2-crown" name="crown" [size]="15" /> }
+          </div>
+        }
+        
+      </section>
+    }
+
+    <!-- ══ RETOS · el bingo del viaje ══ -->
+    @if (tab() === 'retos') {
+      <section class="pp2-card">
+        <header class="pp2-card-top">
+          <h2 class="pp2-card-title pp2-card-title--flush">
+            <app-pop-icon name="grid" [size]="17" /> Bingo del viaje
+          </h2>
+          <span class="pp2-mine">{{ bingoDone() }}/{{ bingo.length }}</span>
+        </header>
+        <div class="pp2-bingo">
+          @for (b of bingo; track b; let i = $index) {
+            <button class="pp2-cell" [class.is-on]="marks()[i]" (click)="toggleMark(i)">
+              @if (marks()[i]) {
+                <span class="pp2-cell-tick"><app-pop-icon name="check" [size]="11" [stroke]="3" /></span>
+              }
+              <span class="pp2-cell-label">{{ b }}</span>
+            </button>
+          }
+        </div>
+        
+      </section>
+    }
+
+    <!-- ══ INSIGNIAS ══ -->
+    @if (tab() === 'insignias') {
+      <section class="pp2-card">
+        <h2 class="pp2-card-title">Insignias del evento</h2>
+        <div class="pp2-badges">
+          @for (b of badges; track b.label; let i = $index) {
+            <div class="pp2-badge" [class.is-earned]="earned(i)">
+              <span class="pp2-badge-hex">
+                <app-pop-icon [name]="b.icon" [size]="19" />
+              </span>
+              <span class="pp2-badge-label">{{ b.label }} · {{ earned(i) ? 'Ganada' : 'Por descubrir' }}</span>
+            </div>
+          }
+        </div>
+        
+      </section>
+    }
+
+    @if (!api.connected()) { <p class="pp2-demo">Juega una ronda de muestra. Entra a un espacio para guardar puntos, bingo e insignias con tu grupo.</p> }
+  </div>
+
+  <!-- ══ TRIVIA EN VIVO (modal) ══ -->
+  @if (triviaOpen()) {
+    <div class="pp2-modal" role="dialog" aria-modal="true" aria-label="Trivia">
+      <button class="pp2-scrim" aria-label="Cerrar" (click)="closeTrivia()"></button>
+      <div class="pp2-sheet">
+        @if (finished()) {
+          <span class="pp2-done-ic"><app-pop-icon name="trophy" [size]="26" /></span>
+          <h3 class="hand-head pp2-done-title">
+            {{ score() }} de {{ questions.length }} <span class="pop-rays"></span>
+          </h3>
+          <p class="pp2-done-sub">
+            {{ score() === questions.length ? '¡Perfecto! Te sabes Guatapé de memoria.'
+               : score() >= 3 ? 'Muy bien. Te faltó poco.'
+               : 'Hay viaje por delante para aprender.' }}
+          </p>
+          <button class="pp2-cta" (click)="openTrivia()">
+            <app-pop-icon name="reload" [size]="15" /> Jugar otra vez
+          </button>
+          <button class="pp2-ghost" (click)="closeTrivia()">Cerrar</button>
+        } @else {
+          <header class="pp2-sheet-top">
+            <span class="pp2-sheet-title">
+              <app-pop-icon name="target" [size]="16" /> Trivia
+            </span>
+            <span class="pp2-sheet-step">{{ qIndex() + 1 }}/{{ questions.length }}</span>
+            <button class="pp2-x" aria-label="Cerrar" (click)="closeTrivia()">
+              <app-pop-icon name="close" [size]="15" />
+            </button>
+          </header>
+
+          <p class="pp2-q">{{ question().q }}</p>
+
+          <div class="pp2-options">
+            @for (o of question().options; track o; let i = $index) {
+              <button
+                class="pp2-opt"
+                [class.is-right]="picked() !== null && i === question().answer"
+                [class.is-wrong]="picked() === i && i !== question().answer"
+                [disabled]="picked() !== null"
+                (click)="answer(i)"
+              >
+                <span class="pp2-opt-key">{{ ['A', 'B', 'C', 'D'][i] }}</span>
+                <span class="pp2-opt-label">{{ o }}</span>
+                @if (picked() !== null && i === question().answer) {
+                  <app-pop-icon name="check" [size]="15" [stroke]="2.6" />
+                }
+              </button>
+            }
+          </div>
+
+          @if (picked() !== null) {
+            <button class="pp2-cta" (click)="next()">
+              {{ isLast() ? 'Ver mi resultado' : 'Siguiente' }}
+              <app-pop-icon name="arrow" [size]="15" />
+            </button>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

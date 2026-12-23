@@ -1,0 +1,177 @@
+@use '../../core/ui/editorial-flow' as flow;
+@include flow.base();
+
+.scan {
+  background: var(--cream);
+  min-height: 100dvh;
+  padding-bottom: calc(var(--sp-6) + var(--safe-bottom));
+}
+.sc-body {
+  padding: var(--sp-6) var(--gutter);
+  display: grid;
+  gap: var(--sp-4);
+  max-width: 520px;
+  margin: 0 auto;
+}
+.sc-body > .ed-heading {
+  margin: 0;
+}
+
+/* viewfinder */
+.sc-viewer {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  max-height: 62dvh;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--surface-inverse);
+}
+.sc-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sc-frame {
+  position: absolute;
+  inset: 18% 14%;
+  border: 3px solid rgb(255 255 255 / 0.9);
+  border-radius: 18px;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.32);
+  pointer-events: none;
+}
+.sc-tools {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--sp-3);
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.sc-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: var(--on-dark-cream);
+  font-size: var(--fs-caption);
+  backdrop-filter: blur(6px);
+}
+.sc-tool.on {
+  background: var(--on-dark-cream);
+  color: var(--ink-fixed);
+}
+
+.sc-hint,
+.sc-text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: rgb(var(--ink-rgb) / 0.75);
+}
+.sc-note {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: var(--fs-caption);
+}
+
+.sc-start,
+.sc-result {
+  display: grid;
+  gap: var(--sp-3);
+}
+.sc-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+.sc-badge--ok {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.sc-badge--warn {
+  background: rgb(var(--ink-rgb) / 0.08);
+  color: var(--ink);
+}
+.sc-raw {
+  display: block;
+  padding: var(--sp-3);
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: var(--fs-caption);
+  overflow-wrap: anywhere;
+  user-select: all;
+  max-height: 160px;
+  overflow: auto;
+}
+.sc-file {
+  position: relative;
+  cursor: pointer;
+}
+.sc-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sc-file:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.sc-link {
+  justify-self: center;
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  color: rgb(var(--ink-rgb) / 0.7);
+  text-decoration: underline;
+  font-size: var(--fs-body);
+}
+
+.sc-manual {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+.sc-manual label {
+  font-size: var(--fs-caption);
+  color: rgb(var(--ink-rgb) / 0.7);
+}
+.sc-manual-row {
+  display: flex;
+  gap: var(--sp-2);
+}
+.sc-manual input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-lg);
+  padding: 0 var(--sp-4);
+  border-radius: 14px;
+  border: 1.5px solid rgb(var(--ink-rgb) / 0.14);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px; /* evita el zoom de iOS al enfocar */
+}
+.sc-go {
+  width: var(--touch-lg);
+  height: var(--touch-lg);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+}

@@ -1,0 +1,479 @@
+/* POPMAP — mapa colaborativo (póster nov-2026). */
+
+.pm {
+  min-height: 100%;
+  background: var(--cream);
+  padding-bottom: 34px;
+  animation: fadeIn var(--t-screen) var(--ease-out) both;
+}
+
+.pm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.pm-round {
+  width: 36px; height: 36px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--t-press) ease;
+
+  &:active { background: var(--gentle); }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: 1px; }
+}
+@media (hover: hover) { .pm-round:hover { background: var(--gentle); } }
+.pm-brand { display: inline-flex; align-items: center; gap: 7px; }
+.pm-brand-pop {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+.pm-brand-tag {
+  padding: 3px 9px;
+  border-radius: var(--r-xs);
+  background: var(--danger);
+  color: #FFF;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: -.02em;
+}
+
+/* ── segmentos ────────────────────────────────────────────────────── */
+.pm-seg {
+  display: flex;
+  gap: 7px;
+  padding: 2px 14px 0;
+}
+.pm-seg-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: var(--elev-1);
+  transition: background var(--t-soft) ease, color var(--t-soft) ease;
+
+  &.is-on { background: var(--danger); color: #FFF; }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+}
+
+.pm-body { display: grid; gap: 11px; padding: 11px 14px 0; }
+
+/* ── el croquis ───────────────────────────────────────────────────── */
+.pm-canvas-wrap { display: grid; gap: 7px; }
+.pm-canvas {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  /* Agua y tierra del croquis: nada de tiles de terceros. */
+  background:
+    radial-gradient(90% 70% at 22% 18%, #CFE3D4 0%, transparent 52%),
+    radial-gradient(80% 60% at 82% 72%, #CFE3D4 0%, transparent 48%),
+    linear-gradient(160deg, #A9CBDD 0%, #86B4CD 100%);
+  box-shadow: var(--elev-2);
+}
+.pm-water {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(118deg, rgba(255,255,255,.08) 0 2px, transparent 2px 13px);
+}
+.pm-place-name {
+  position: absolute;
+  left: 13px; top: 40%;
+  font-family: var(--font-hand, var(--font-display));
+  font-size: 22px;
+  color: rgb(var(--ink-rgb) / .55);
+  pointer-events: none;
+}
+.pm-route { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.pm-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  z-index: 2;
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: translate(-50%, -100%) scale(.9); }
+  &:focus-visible { outline: 2px solid #FFF; outline-offset: 3px; border-radius: var(--r-xs); }
+  &.is-on { z-index: 3; }
+}
+.pm-pin-dot {
+  width: 30px; height: 30px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  color: #FFF;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(23, 21, 18, .35);
+
+  app-pop-icon { transform: rotate(45deg); }
+
+  .pm-pin.is-on & { box-shadow: 0 0 0 3px #FFF, 0 4px 14px rgba(23, 21, 18, .4); }
+}
+.pm-pin-tag {
+  max-width: 96px;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .94);
+  color: var(--ink-fixed);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity var(--t-soft) ease;
+
+  .pm-pin.is-on & { opacity: 1; }
+}
+.pm-me {
+  position: absolute;
+  left: 38%; top: 68%;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: #3478C8;
+  border: 3px solid #FFF;
+  box-shadow: 0 0 0 6px rgba(52, 120, 200, .22);
+  animation: breathe 2.2s ease-in-out infinite;
+}
+.pm-zoom {
+  position: absolute;
+  right: 11px; bottom: 11px;
+  display: grid;
+  gap: 6px;
+
+  button {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .94);
+    color: var(--ink-fixed);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--elev-1);
+
+    &:active { background: var(--paper); }
+  }
+}
+.pm-declared {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .1em;
+  line-height: 1.7;
+  color: rgb(var(--ink-rgb) / .38);
+}
+
+/* ── tarjetas ─────────────────────────────────────────────────────── */
+.pm-card {
+  padding: 13px 14px 14px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.pm-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.pm-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -.01em;
+  color: var(--ink);
+
+  app-pop-icon { color: var(--danger); flex: none; }
+  &--solo { margin-bottom: 11px; }
+}
+.pm-card-count {
+  flex: none;
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+}
+
+/* ── ruta de hoy ──────────────────────────────────────────────────── */
+.pm-stops { display: grid; gap: 2px; }
+.pm-stop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 9px;
+  min-height: 44px;
+  border-radius: var(--r-sm);
+  transition: background var(--t-press) ease;
+
+  &.is-on { background: var(--glow); }
+  &:active { background: var(--cream); }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: -2px; }
+}
+.pm-stop-dot {
+  width: 18px; height: 18px;
+  flex: none;
+  border-radius: 50%;
+  color: #FFF;
+  display: flex; align-items: center; justify-content: center;
+}
+.pm-stop-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+}
+.pm-stop-time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+}
+
+/* ── ficha del lugar ──────────────────────────────────────────────── */
+.pm-detail {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.pm-detail-photo { display: block; width: 100%; }
+.pm-detail-body { padding: 13px 14px 14px; }
+.pm-detail-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16.5px;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+.pm-detail-kind {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-micro);
+}
+.pm-detail-text {
+  margin: 9px 0 0;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.pm-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px solid rgb(var(--ink-rgb) / .07);
+}
+.pm-comment-face { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+.pm-comment-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.pm-comment-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+
+  b { font-weight: 700; font-size: 12px; }
+  span { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-soft); }
+}
+
+/* ── leyenda ──────────────────────────────────────────────────────── */
+.pm-legend {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 0;
+}
+.pm-legend-ic {
+  width: 34px; height: 34px;
+  flex: none;
+  border-radius: 50%;
+  color: #FFF;
+  display: flex; align-items: center; justify-content: center;
+}
+.pm-legend-text { display: grid; gap: 1px; }
+.pm-legend-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.pm-legend-sub {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+}
+
+/* ── filas de lugar ───────────────────────────────────────────────── */
+.pm-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 0;
+  transition: opacity var(--t-press) ease;
+
+  &:active { opacity: .7; }
+}
+.pm-row-photo { width: 52px; height: 52px; border-radius: var(--r-sm); flex: none; }
+.pm-row-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pm-row-name {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.pm-row-kind { font-family: var(--font-body); font-size: var(--fs-micro); font-weight: 600; }
+.pm-row-chev { color: rgb(var(--ink-rgb) / .3); flex: none; }
+
+/* ── recuerdos ────────────────────────────────────────────────────── */
+.pm-lede {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.pm-memory {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.pm-memory-photo { display: block; width: 100%; }
+.pm-memory-body { padding: 11px 13px 13px; }
+.pm-memory-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -.01em;
+  color: var(--ink);
+
+  app-pop-icon { color: var(--danger); }
+}
+.pm-memory-faces { display: flex; align-items: center; margin-top: 8px; }
+.pm-memory-face { width: 26px; height: 26px; border-radius: 50%; margin-right: -7px; }
+.pm-memory-rest {
+  margin-left: 13px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+}
+.pm-memory-quote {
+  margin: 9px 0 0;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* ── llamada ──────────────────────────────────────────────────────── */
+.pm-cta {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  border-radius: var(--r-pill);
+  background: var(--danger);
+  color: #FFF;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -.01em;
+  box-shadow: 0 6px 20px rgba(255, 74, 23, .3);
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: scale(.97); }
+  &:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+}
+
+.pm-demo {
+  margin: 4px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .1em;
+  line-height: 1.8;
+  color: rgb(var(--ink-rgb) / .38);
+}
+
+/* ── responsive ───────────────────────────────────────────────────── */
+@media (min-width: 600px) {
+  .pm-body, .pm-seg { max-width: 560px; margin-inline: auto; }
+  .pm-canvas { aspect-ratio: 4 / 3; }
+}
+@media (min-width: 1024px) { .pm-body, .pm-seg { max-width: 680px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pm { animation: none; }
+  .pm-me { animation: none; }
+}
+
+.pm-map-art, .pm-map-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.pm-water, .pm-place-name, .pm-route { pointer-events: none; }
+.pm-zoom { z-index: 4; }
+
+.pm-brand-pop { font-size: 23px; font-weight: 900; font-style: italic; letter-spacing: -.07em; background: linear-gradient(90deg, #171512 0 43%, #ff4a17 43%); background-clip: text; -webkit-text-fill-color: transparent; }
+.pm-brand-tag { font-family: 'Caveat', cursive; font-size: 20px; line-height: 1; font-weight: 800; transform: rotate(-3deg); }
+.pm-place-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+
+.pm-map-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: rgb(var(--ink-rgb) / .65);
+  font-size: var(--fs-caption);
+  background: var(--paper);
+}

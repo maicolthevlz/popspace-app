@@ -1,0 +1,266 @@
+@if (api.booting()) {
+  <div class="boot" role="status"><span class="boot-ring"></span>Preparando tu espacio…</div>
+} @else if (state.live()) {
+  <app-live />
+} @else {
+  <div class="room">
+    <section class="rm-hero">
+      <app-photo
+        class="rm-hero-photo"
+        frame="bleed"
+        ratio="4 / 3"
+        [src]="cover()"
+        [alt]="title()"
+      />
+      <div class="rm-hero-veil"></div>
+      <header class="ed-top">
+        <span class="ed-brand">POP<span>SPACE</span></span>
+        <div class="rm-top-actions">
+          <button class="ed-round" aria-label="Mis espacios" (click)="home()">
+            <app-pop-icon name="grid" [size]="18" /></button
+          ><button class="ed-round" aria-label="Generar un QR" (click)="goModule('/qr')">
+            <app-pop-icon name="qr" [size]="18" />
+          </button>
+          <button class="ed-round" aria-label="Invitar a mi gente" (click)="goModule('/invitar')">
+            <app-pop-icon name="share" [size]="18" /></button
+          ><button
+            class="ed-round"
+            aria-label="Opciones del espacio"
+            (click)="goModule('/anfitrion')"
+          >
+            <app-pop-icon name="more" [size]="20" />
+          </button>
+        </div>
+      </header>
+      <div class="rm-hero-id">
+        <span class="rm-live-label"><i></i>JUNTOS, MIENTRAS SUCEDE</span>
+        <h1 class="hand-title">{{ title() }}</h1>
+        <p>{{ dateLine() }}</p>
+      </div>
+      <button class="rm-time" (click)="openTimer()" aria-label="Tiempo restante del espacio">
+        <app-pop-icon name="clock" [size]="14" /><strong>{{ state.countdownShort() }}</strong
+        ><span>para vivirlo</span>
+      </button>
+    </section>
+    <main class="rm-body">
+      @if (api.connected() && !api.online()) {
+        <div class="rm-offline" role="alert">
+          Reconectando con tu grupo…<button (click)="retryConn()">Reintentar</button>
+        </div>
+      }
+      <div class="rm-group">
+        <button class="rm-group-main" (click)="goModule('/personas')">
+          <span class="rm-faces">
+            @for (p of members().slice(0, 4); track $index) {
+              <app-photo frame="avatar" ratio="1" [src]="avatar(p.name)" [alt]="p.name" />
+            }</span
+          ><span class="rm-group-copy"
+            ><strong>{{ peopleLabel() }}, un mismo plan</strong
+            ><span><i></i>{{ online() }} en línea ahora</span></span
+          ></button
+        ><button class="rm-invite" aria-label="Invitar personas" (click)="goModule('/invitar')">
+          <app-pop-icon name="plus" [size]="20" />
+        </button>
+      </div>
+      @if (state.urgent()) {
+        <button class="rm-urgent" (click)="goModule('/cierre')">
+          <app-pop-icon name="hourglass" [size]="20" /><span
+            >Este espacio termina pronto<strong>Guarda lo que quieres conservar</strong></span
+          ><app-pop-icon name="chev" [size]="18" />
+        </button>
+      }
+      <div class="rm-shortcuts">
+        @for (s of shortcuts; track s.path) {
+          <button (click)="goModule(s.path)">
+            <span><app-pop-icon [name]="s.icon" [size]="23" /></span><strong>{{ s.name }}</strong>
+          </button>
+        }
+      </div>
+      @if (broadcastLive()) {
+        <section class="announce">
+          <div class="announce-top">
+            <span
+              ><app-pop-icon name="megaphone" [size]="16" />{{ announceCard().by }} · para el
+              grupo</span
+            ><button aria-label="Cerrar el anuncio del espacio" (click)="dismissAnnounce()">
+              <app-pop-icon name="close" [size]="15" />
+            </button>
+          </div>
+          <h2>{{ announceCard().title }}</h2>
+          <p>{{ announceCard().body }}</p>
+          <footer>
+            <button class="announce-read" (click)="markRead()">
+              <app-pop-icon name="check" [size]="13" />{{ readLabel() }}</button
+            ><span>{{ announceReads() }}</span>
+          </footer>
+        </section>
+      }
+      <div class="ed-section">
+        <h2>El plan, ahora</h2>
+        <button class="rm-section-link" (click)="goModule('/en-vivo')">
+          En vivo<app-pop-icon name="arrow" [size]="13" />
+        </button>
+      </div>
+      @if (activity(); as a) {
+        <button class="rm-now" (click)="goModule('/plan')">
+          <div class="rm-now-photo">
+            <app-photo frame="card" ratio="1" [src]="cover()" alt="Lugar del plan" />
+          </div>
+          <div class="rm-now-text">
+            <span class="rm-now-tag">{{ a.active ? 'ESTÁ PASANDO' : 'LO QUE SIGUE' }}</span>
+            <h3>{{ a.title }}</h3>
+            <p>{{ a.place }}</p>
+            <strong><app-pop-icon name="clock" [size]="12" />{{ a.time }}</strong>
+          </div>
+          <app-pop-icon name="chev" [size]="17" />
+        </button>
+      } @else {
+        <button class="rm-now rm-empty-plan" (click)="goModule('/plan')">
+          <span class="rm-empty-icon"><app-pop-icon name="calendar" [size]="25" /></span>
+          <div>
+            <h3>El primer plan lo ponen ustedes</h3>
+            <p>Añade una hora, un lugar y las ganas.</p>
+          </div>
+          <app-pop-icon name="plus" [size]="18" />
+        </button>
+      }
+      <div class="rm-needs">
+        <button (click)="goModule('/decisiones')">
+          <span class="rm-need-icon"><app-pop-icon name="vote" [size]="19" /></span>
+          <div>
+            <h3>
+              {{
+                api.connected()
+                  ? poll()
+                    ? poll()!.question
+                    : '¿Qué hacemos después?'
+                  : '¿Dónde almorzamos?'
+              }}
+            </h3>
+            <p>
+              {{
+                api.connected()
+                  ? poll()
+                    ? poll()!.total + ' votos del grupo'
+                    : 'Propongan, voten y decidan'
+                  : 'Faltan 2 personas por votar'
+              }}
+            </p>
+          </div>
+          <app-pop-icon name="chev" [size]="15" /></button
+        ><button (click)="goModule('/plan')">
+          <span class="rm-need-icon rm-need-green"
+            ><app-pop-icon name="checkbox" [size]="19"
+          /></span>
+          <div>
+            <h3>
+              {{
+                pendingChecks()
+                  ? pendingChecks() + ' cosas por preparar'
+                  : checkTotal()
+                    ? 'Todo listo para el plan'
+                    : 'Lo que no se puede olvidar'
+              }}
+            </h3>
+            <p>
+              {{
+                checkTotal()
+                  ? checkTotal() - pendingChecks() + ' de ' + checkTotal() + ' completadas'
+                  : 'Crea la checklist del grupo'
+              }}
+            </p>
+          </div>
+          <app-pop-icon name="chev" [size]="15" />
+        </button>
+      </div>
+      <div class="ed-section">
+        <h2>Así lo estamos viviendo</h2>
+        <button class="rm-section-link" (click)="goModule('/galeria')">
+          {{ photoCount() }} fotos<app-pop-icon name="arrow" [size]="13" />
+        </button>
+      </div>
+      @if (photos().length) {
+        <button
+          class="rm-photo-strip"
+          aria-label="Abrir galería colectiva"
+          (click)="goModule('/galeria')"
+        >
+          @for (p of photos(); track $index) {
+            <app-photo frame="card" ratio="3 / 4" [src]="p" alt="Momento del grupo" />
+          }
+          <span class="rm-photo-note hand-note">cada mirada suma ♡</span>
+        </button>
+      } @else {
+        <button class="rm-gallery-empty" (click)="goModule('/galeria')">
+          <app-pop-icon name="camera" [size]="28" /><strong>Que empiecen los recuerdos</strong
+          ><span>Comparte la primera foto del grupo</span
+          ><span class="rm-empty-upload"
+            >Subir una foto<app-pop-icon name="plus" [size]="14"
+          /></span>
+        </button>
+      }
+      @if (!hidden().includes('popshot')) {
+        <button class="rm-popshot" (click)="goModule('/popshot')">
+          <span class="rm-popshot-icon"><app-pop-icon name="camera" [size]="27" /></span>
+          <div>
+            <span>POPSHOT</span>
+            <h2>Un instante.<br />Todas las miradas.</h2>
+            <p>Capturen juntos el mismo momento.</p>
+          </div>
+          <app-pop-icon name="arrow" [size]="21" />
+        </button>
+      }
+      <app-experience-shelf (open)="goModule($event)" />
+      <section class="activity">
+        <header>
+          <h2><i></i>La vida del espacio</h2>
+          <button class="rm-section-link" (click)="ui.openSheet('activity')">
+            Ver todo<app-pop-icon name="arrow" [size]="13" />
+          </button>
+        </header>
+        @if (api.connected()) {
+          @for (a of realActivity(); track $index) {
+            <div class="activity-row">
+              <span class="activity-avatar">{{ a.name.charAt(0) }}</span>
+              <p>{{ a.text }}</p>
+              <small>{{ a.when }}</small>
+            </div>
+          } @empty {
+            <p class="rm-feed-empty">Este es el comienzo de una buena historia.</p>
+          }
+        } @else {
+          @for (a of state.activity().slice(0, 3); track a.id) {
+            <div class="activity-row">
+              <span class="activity-avatar" [style.background]="a.color">{{ a.initial }}</span>
+              <p>{{ a.text }}</p>
+              <small>{{ a.when }}</small>
+            </div>
+          }
+        }
+      </section>
+      <button class="rm-notes" (click)="ui.openSheet('notes')">
+        <app-pop-icon name="note" [size]="18" /><span>Una idea, una nota, algo por recordar.</span
+        ><app-pop-icon name="plus" [size]="17" />
+      </button>
+      <p class="rm-foot hand-note">Mismas personas. Más historias. ♡</p>
+      @if (!api.connected()) {
+        <p class="rm-demo">Vista de ejemplo · crea un espacio para compartirlo.</p>
+      }
+    </main>
+    <nav class="rm-dock" aria-label="Navegación del espacio">
+      <div>
+        <button class="is-on" (click)="ui.openSheet('activity')">
+          <app-pop-icon name="bolt" [size]="20" /><span>Actividad</span></button
+        ><button (click)="goModule('/plan')">
+          <app-pop-icon name="calendar" [size]="20" /><span>Plan</span></button
+        ><button class="rm-dock-add" aria-label="Añadir al espacio" (click)="ui.openSheet('add')">
+          <app-pop-icon name="plus" [size]="26" /></button
+        ><button (click)="goModule('/galeria')">
+          <app-pop-icon name="image" [size]="20" /><span>Fotos</span></button
+        ><button (click)="goModule('/personas')">
+          <app-pop-icon name="users" [size]="20" /><span>Personas</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+}

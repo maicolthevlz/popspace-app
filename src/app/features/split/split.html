@@ -1,0 +1,361 @@
+<div class="sp">
+  <header class="sp-top">
+    <button class="sp-round" type="button" aria-label="Volver a la sala" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <div class="sp-brand">
+      <span class="sp-kicker">POP SPLIT</span>
+      <h1 class="sp-title">Shared moments.<br /><em>Clear accounts.</em></h1>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="sp-note is-error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="sp-note is-ok" role="status">{{ notice() }}</p>
+  }
+
+  @if (loading() && !view()) {
+    <div class="sp-skeleton" aria-busy="true" aria-label="Cargando las cuentas"></div>
+  } @else if (!api.connected()) {
+    <section class="sp-empty">
+      <h2>Abre un espacio para ver las cuentas</h2>
+      <p>POP Split funciona dentro de un espacio real, con las personas que están en él.</p>
+    </section>
+  } @else if (view(); as v) {
+    <nav class="sp-tabs" role="tablist" aria-label="Vistas de cuentas">
+      <button type="button" role="tab" [class.is-on]="tab() === 'cuentas'" [attr.aria-selected]="tab() === 'cuentas'" (click)="setTab('cuentas')">Cuentas</button>
+      <button type="button" role="tab" [class.is-on]="tab() === 'gastos'" [attr.aria-selected]="tab() === 'gastos'" (click)="setTab('gastos')">
+        Gastos @if (v.expenses.length) { <span class="sp-count">{{ v.expenses.length }}</span> }
+      </button>
+      <button type="button" role="tab" [class.is-on]="tab() === 'pagos'" [attr.aria-selected]="tab() === 'pagos'" (click)="setTab('pagos')">
+        Pagos @if (waitingOnMe().length) { <span class="sp-count is-alert">{{ waitingOnMe().length }}</span> }
+      </button>
+      <button type="button" role="tab" [class.is-on]="tab() === 'historial'" [attr.aria-selected]="tab() === 'historial'" (click)="setTab('historial')">Historial</button>
+    </nav>
+
+    <!-- ─────────────── CUENTAS ─────────────── -->
+    @if (tab() === 'cuentas') {
+      @for (p of waitingOnMe(); track p.id) {
+        <section class="sp-ask">
+          <p><strong>{{ p.from_name }}</strong> dice que te pagó <strong>{{ money(p.amount_minor, p.currency) }}</strong>. ¿Te llegó?</p>
+          <div class="sp-row">
+            <button type="button" class="sp-btn" [disabled]="busy()" (click)="decide(p, 'confirm')">Sí, confirmar</button>
+            <button type="button" class="sp-ghost" [disabled]="busy()" (click)="decide(p, 'reject')">No me llegó</button>
+          </div>
+        </section>
+      }
+
+      @if (!v.summary.length) {
+        <section class="sp-empty">
+          <app-pop-icon name="receipt" [size]="30" />
+          <h2>Todavía no hay gastos</h2>
+          <p>Registra lo que alguien pagó por el grupo y POP Split dirá quién le debe a quién, al peso.</p>
+          <button type="button" class="sp-btn" [disabled]="busy()" (click)="newExpense()">Registrar el primer gasto</button>
+        </section>
+      }
+
+      @for (s of v.summary; track s.currency) {
+        <article class="sp-ledger">
+          <header>
+            <span class="sp-cur">{{ s.currency }}</span>
+            <span class="sp-total">Total del grupo {{ money(s.total_minor, s.currency) }}</span>
+          </header>
+          <div class="sp-me" [class.is-pos]="s.my_balance_minor > 0" [class.is-neg]="s.my_balance_minor < 0">
+            <span>{{ balanceWord(s.my_balance_minor) }}</span>
+            <strong>{{ s.my_balance_minor === 0 ? money(0, s.currency) : money(s.my_balance_minor < 0 ? -s.my_balance_minor : s.my_balance_minor, s.currency) }}</strong>
+            <small>Pagaste {{ money(s.my_paid_minor, s.currency) }} · Te corresponde {{ money(s.my_share_minor, s.currency) }}</small>
+          </div>
+
+          @if (s.transfers.length) {
+            <h3>Para quedar a paz y salvo</h3>
+            <ul class="sp-transfers">
+              @for (t of s.transfers; track t.from_id + t.to_id) {
+                <li [class.is-mine]="t.involves_me">
+                  <span class="sp-flow"><b>{{ t.from_name }}</b><span aria-hidden="true">→</span><b>{{ t.to_name }}</b></span>
+                  <strong>{{ money(t.amount_minor, s.currency) }}</strong>
+                  @if (paymentById(t.reported_payment_id); as rp) {
+                    <small class="sp-pending">{{ rp.from_name }} reportó {{ money(rp.amount_minor, rp.currency) }}. Falta que {{ rp.to_name }} confirme.</small>
+                  } @else if (t.from_id === me()?.id) {
+                    <button type="button" class="sp-mini" [disabled]="busy()" (click)="newPayment(t, s.currency)">Ya le pagué</button>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="sp-even">Todo el mundo está al día en {{ s.currency }}.</p>
+          }
+        </article>
+      }
+
+      @if (v.summary.length) {
+        <div class="sp-tools">
+          <button type="button" class="sp-tool" (click)="shareImage()"><app-pop-icon name="share" [size]="16" /> Imagen</button>
+          <button type="button" class="sp-tool" (click)="print()"><app-pop-icon name="download" [size]="16" /> PDF</button>
+          <button type="button" class="sp-tool" (click)="exportCsv()"><app-pop-icon name="list" [size]="16" /> CSV</button>
+        </div>
+      }
+      <p class="sp-fine">POP Split organiza las cuentas. No mueve dinero: cada pago se hace por fuera y aquí sólo se registra.</p>
+    }
+
+    <!-- ─────────────── GASTOS ─────────────── -->
+    @if (tab() === 'gastos') {
+      <div class="sp-filters">
+        <label class="sp-search">
+          <app-pop-icon name="search" [size]="16" />
+          <input type="search" placeholder="Buscar gasto, persona o lugar" aria-label="Buscar gastos" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+        </label>
+        <div class="sp-chips" role="group" aria-label="Filtrar por categoría">
+          <button type="button" [class.is-on]="!fCategory()" (click)="fCategory.set('')">Todas</button>
+          @for (c of v.categories; track c) {
+            <button type="button" [class.is-on]="fCategory() === c" [attr.aria-pressed]="fCategory() === c" (click)="fCategory.set(fCategory() === c ? '' : c)">{{ categoryLabel[c] }}</button>
+          }
+        </div>
+        <div class="sp-row">
+          <select aria-label="Filtrar por quién pagó" [ngModel]="fPayer()" (ngModelChange)="fPayer.set($event)">
+            <option value="">Pagó cualquiera</option>
+            @for (m of v.members; track m.id) { <option [value]="m.id">{{ m.name }}{{ m.active ? '' : ' (salió)' }}</option> }
+          </select>
+          @if (usedCurrencies().length > 1) {
+            <select aria-label="Filtrar por moneda" [ngModel]="fCurrency()" (ngModelChange)="fCurrency.set($event)">
+              <option value="">Toda moneda</option>
+              @for (c of usedCurrencies(); track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          }
+        </div>
+      </div>
+
+      @if (!filtered().length) {
+        <p class="sp-fine">{{ v.expenses.length ? 'Ningún gasto coincide con el filtro.' : 'Aún no hay gastos registrados.' }}</p>
+      }
+      <ul class="sp-list">
+        @for (e of filtered(); track e.id) {
+          <li class="sp-exp" [class.is-open]="open() === e.id">
+            <button type="button" class="sp-exp-head" [attr.aria-expanded]="open() === e.id" (click)="toggle(e.id)">
+              <span class="sp-cat">{{ categoryLabel[e.category] }}</span>
+              <span class="sp-exp-title">{{ e.title }}</span>
+              <strong>{{ money(e.amount_minor, e.currency) }}</strong>
+              <small>Pagó {{ e.paid_by_name }} · {{ e.spent_on | date: 'd MMM' }}@if (e.place_name) { · {{ e.place_name }} } · Tu parte {{ money(e.my_share_minor, e.currency) }}</small>
+            </button>
+            @if (open() === e.id) {
+              <div class="sp-exp-body">
+                <p class="sp-method">{{ methodLabel[e.method] }}</p>
+                <ul class="sp-shares">
+                  @for (s of e.shares; track s.member_id) {
+                    <li><span>{{ s.name }}@if (s.left) { <em> (salió)</em> }</span><b>{{ money(s.amount_minor, e.currency) }}</b></li>
+                  }
+                </ul>
+                @if (e.description) { <p class="sp-desc">{{ e.description }}</p> }
+                <p class="sp-meta">Registrado por {{ e.created_by_name }}@if (e.version > 1) { · editado }</p>
+                <div class="sp-row">
+                  @if (e.has_receipt) {
+                    <button type="button" class="sp-mini" (click)="showReceipt(e)"><app-pop-icon name="receipt" [size]="14" /> Ver comprobante</button>
+                  }
+                  @if (e.can_edit) {
+                    <label class="sp-mini">
+                      <app-pop-icon name="camera" [size]="14" /> {{ e.has_receipt ? 'Cambiar foto' : 'Adjuntar foto' }}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" class="sp-file" (change)="attachReceipt(e, $event)" />
+                    </label>
+                    <button type="button" class="sp-mini" [disabled]="busy()" (click)="editExpense(e)">Editar</button>
+                  }
+                  @if (e.can_delete) {
+                    <button type="button" class="sp-mini is-danger" [disabled]="busy()" (click)="deleteExpense(e)">Borrar</button>
+                  }
+                </div>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <!-- ─────────────── PAGOS ─────────────── -->
+    @if (tab() === 'pagos') {
+      @if (!v.payments.length) {
+        <p class="sp-fine">Cuando alguien reporte que pagó, aparece aquí hasta que quien recibe lo confirme.</p>
+      }
+      <ul class="sp-list">
+        @for (p of v.payments; track p.id) {
+          <li class="sp-pay" [attr.data-status]="p.status">
+            <span class="sp-flow"><b>{{ p.from_name }}</b><span aria-hidden="true">→</span><b>{{ p.to_name }}</b></span>
+            <strong>{{ money(p.amount_minor, p.currency) }}</strong>
+            <small>{{ statusLabel[p.status] }} · {{ p.created_at | date: 'd MMM, h:mm a' }}</small>
+            @if (p.note) { <p class="sp-desc">{{ p.note }}</p> }
+            @if (p.can_decide) {
+              <div class="sp-row">
+                <button type="button" class="sp-mini" [disabled]="busy()" (click)="decide(p, 'confirm')">Confirmar</button>
+                <button type="button" class="sp-mini" [disabled]="busy()" (click)="decide(p, 'reject')">Rechazar</button>
+              </div>
+            }
+            @if (p.can_cancel) {
+              <button type="button" class="sp-mini is-danger" [disabled]="busy()" (click)="cancelPayment(p)">Retirar</button>
+            }
+          </li>
+        }
+      </ul>
+      <button type="button" class="sp-ghost sp-wide" [disabled]="busy()" (click)="newPayment()">Registrar un pago</button>
+    }
+
+    <!-- ─────────────── HISTORIAL ─────────────── -->
+    @if (tab() === 'historial') {
+      @if (!history().length) {
+        <p class="sp-fine">Cada gasto, edición, borrado y pago queda anotado aquí.</p>
+      }
+      <ol class="sp-history">
+        @for (h of history(); track h.id) {
+          <li>
+            <p>{{ historyText(h) }}</p>
+            @if (changedFields(h)) { <small>{{ changedFields(h) }}</small> }
+            <time [attr.datetime]="h.created_at">{{ h.created_at | date: 'd MMM, h:mm a' }}</time>
+          </li>
+        }
+      </ol>
+    }
+
+    @if (tab() !== 'historial') {
+      <button type="button" class="sp-fab" [disabled]="busy()" (click)="newExpense()" aria-label="Registrar un gasto">
+        <app-pop-icon name="plus" [size]="20" /> Gasto
+      </button>
+    }
+
+    <!-- ─────────────── HOJA: GASTO ─────────────── -->
+    @if (sheet() === 'expense') {
+      <div class="sp-veil" (click)="sheet.set(null)" aria-hidden="true"></div>
+      <section class="sp-sheet" role="dialog" popDialog (dismiss)="sheet.set(null)" aria-modal="true" aria-labelledby="sp-exp-h">
+        <h2 id="sp-exp-h">{{ editing() ? 'Editar gasto' : 'Nuevo gasto' }}</h2>
+        <label class="sp-field">Concepto
+          <input maxlength="120" [ngModel]="fTitle()" (ngModelChange)="fTitle.set($event)" placeholder="Almuerzo en el mercado" />
+        </label>
+        <div class="sp-row">
+          <label class="sp-field sp-grow">Valor
+            <input inputmode="decimal" [ngModel]="fAmount()" (ngModelChange)="onAmount($event)" placeholder="0" />
+          </label>
+          <label class="sp-field">Moneda
+            <select [ngModel]="fCurrencyForm()" (ngModelChange)="onCurrency($event)">
+              @for (c of v.currencies | keyvalue: noSort; track c.key) { <option [value]="c.key">{{ c.key }}</option> }
+            </select>
+          </label>
+        </div>
+        @if (amountMinor()) { <p class="sp-hint">{{ money(amountMinor()!, fCurrencyForm()) }}</p> }
+        <div class="sp-chips" role="group" aria-label="Categoría">
+          @for (c of v.categories; track c) {
+            <button type="button" [class.is-on]="fCategoryForm() === c" [attr.aria-pressed]="fCategoryForm() === c" (click)="fCategoryForm.set(c)">{{ categoryLabel[c] }}</button>
+          }
+        </div>
+        <div class="sp-row">
+          <label class="sp-field sp-grow">Pagó
+            <select [ngModel]="fPaidBy()" (ngModelChange)="fPaidBy.set($event)">
+              @for (m of active(); track m.id) { <option [value]="m.id">{{ m.is_me ? 'Yo' : m.name }}</option> }
+            </select>
+          </label>
+          <label class="sp-field">Fecha
+            <input type="date" [ngModel]="fDate()" (ngModelChange)="fDate.set($event)" />
+          </label>
+        </div>
+
+        <fieldset class="sp-split">
+          <legend>Cómo se reparte</legend>
+          <div class="sp-seg" role="radiogroup" aria-label="Forma de reparto">
+            @for (m of methods; track m) {
+              <button type="button" role="radio" [attr.aria-checked]="fMethod() === m" [class.is-on]="fMethod() === m" (click)="setMethod(m)">{{ methodLabel[m] }}</button>
+            }
+          </div>
+          <ul class="sp-people">
+            @for (r of rows(); track r.member_id) {
+              <li [class.is-off]="!r.on">
+                <label class="sp-check">
+                  <input type="checkbox" [checked]="r.on" [disabled]="r.left && !r.on" (change)="toggleRow(r.member_id)" />
+                  <span>{{ r.name }}@if (r.left) { <em> (salió)</em> }</span>
+                </label>
+                @if (r.on && fMethod() !== 'equal') {
+                  <input class="sp-val" [attr.inputmode]="fMethod() === 'shares' ? 'numeric' : 'decimal'" [attr.aria-label]="'Valor para ' + r.name"
+                    [ngModel]="r.value" (ngModelChange)="setRowValue(r.member_id, $event)" [placeholder]="fMethod() === 'percent' ? '%' : fMethod() === 'shares' ? 'partes' : '0'" />
+                }
+                <b class="sp-out">{{ r.on && preview().has(r.member_id) ? money(preview().get(r.member_id)!, fCurrencyForm()) : '—' }}</b>
+              </li>
+            }
+          </ul>
+          @if (problem() && amountMinor()) { <p class="sp-hint is-warn" role="status">{{ problem() }}</p> }
+          @else if (previewError()) { <p class="sp-hint is-warn" role="status">{{ previewError() }}</p> }
+        </fieldset>
+
+        @if (v.places.length) {
+          <label class="sp-field">Lugar en el mapa (opcional)
+            <select [ngModel]="fPlace()" (ngModelChange)="fPlace.set($event)">
+              <option value="">Sin lugar</option>
+              @for (p of v.places; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+            </select>
+          </label>
+        }
+        <label class="sp-field">Detalle (opcional)
+          <textarea rows="2" maxlength="500" [ngModel]="fNote()" (ngModelChange)="fNote.set($event)"></textarea>
+        </label>
+        @if (!editing()) { <p class="sp-hint">La foto del comprobante se adjunta después de guardar.</p> }
+        <div class="sp-row sp-end">
+          <button type="button" class="sp-ghost" (click)="sheet.set(null)">Cancelar</button>
+          <button type="button" class="sp-btn" [disabled]="busy() || !!problem()" (click)="saveExpense()">{{ editing() ? 'Guardar cambios' : 'Guardar gasto' }}</button>
+        </div>
+      </section>
+    }
+
+    <!-- ─────────────── HOJA: PAGO ─────────────── -->
+    @if (sheet() === 'payment') {
+      <div class="sp-veil" (click)="sheet.set(null)" aria-hidden="true"></div>
+      <section class="sp-sheet" role="dialog" popDialog (dismiss)="sheet.set(null)" aria-modal="true" aria-labelledby="sp-pay-h">
+        <h2 id="sp-pay-h">Registrar un pago</h2>
+        <p class="sp-hint">Reporta un pago que ya hiciste por fuera. Cuenta en las cuentas cuando quien lo recibe lo confirme.</p>
+        <label class="sp-field">Le pagaste a
+          <select [ngModel]="pTo()" (ngModelChange)="pTo.set($event)">
+            <option value="" disabled>Elige a alguien</option>
+            @for (m of active(); track m.id) { @if (!m.is_me) { <option [value]="m.id">{{ m.name }}</option> } }
+          </select>
+        </label>
+        <div class="sp-row">
+          <label class="sp-field sp-grow">Valor
+            <input inputmode="decimal" [ngModel]="pAmount()" (ngModelChange)="pAmount.set($event)" placeholder="0" />
+          </label>
+          <label class="sp-field">Moneda
+            <select [ngModel]="pCurrency()" (ngModelChange)="pCurrency.set($event)">
+              @for (c of v.currencies | keyvalue: noSort; track c.key) { <option [value]="c.key">{{ c.key }}</option> }
+            </select>
+          </label>
+        </div>
+        @if (payMinor()) { <p class="sp-hint">{{ money(payMinor()!, pCurrency()) }}</p> }
+        <label class="sp-field">Nota (opcional)
+          <input maxlength="200" [ngModel]="pNote()" (ngModelChange)="pNote.set($event)" placeholder="Transferencia, efectivo…" />
+        </label>
+        <div class="sp-row sp-end">
+          <button type="button" class="sp-ghost" (click)="sheet.set(null)">Cancelar</button>
+          <button type="button" class="sp-btn" [disabled]="busy() || !payMinor() || !pTo()" (click)="savePayment()">Reportar pago</button>
+        </div>
+      </section>
+    }
+
+    @if (receiptUrl(); as url) {
+      <div class="sp-veil" (click)="closeReceipt()" aria-hidden="true"></div>
+      <section class="sp-sheet sp-receipt" role="dialog" popDialog (dismiss)="closeReceipt()" aria-modal="true" aria-label="Comprobante">
+        <img [src]="url" alt="Foto del comprobante" />
+        <button type="button" class="sp-ghost sp-wide" (click)="closeReceipt()">Cerrar</button>
+      </section>
+    }
+
+    <!-- Versión para imprimir o guardar como PDF -->
+    <section class="sp-print" aria-hidden="true">
+      <h1>{{ api.space()?.title }} — cuentas</h1>
+      @for (s of v.summary; track s.currency) {
+        <h2>{{ s.currency }} · total {{ money(s.total_minor, s.currency) }}</h2>
+        <ul>@for (t of s.transfers; track t.from_id + t.to_id) { <li>{{ t.from_name }} le paga a {{ t.to_name }}: {{ money(t.amount_minor, s.currency) }}</li> }</ul>
+      }
+      <table>
+        <thead><tr><th>Fecha</th><th>Concepto</th><th>Pagó</th><th>Valor</th></tr></thead>
+        <tbody>
+          @for (e of v.expenses; track e.id) {
+            <tr><td>{{ e.spent_on }}</td><td>{{ e.title }}</td><td>{{ e.paid_by_name }}</td><td>{{ money(e.amount_minor, e.currency) }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <p>POP Split organiza las cuentas. No mueve dinero.</p>
+    </section>
+  }
+</div>

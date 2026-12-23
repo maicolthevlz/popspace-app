@@ -1,0 +1,276 @@
+/* GOODBYE EXPERIENCE — cierre (referencia nov-2026). */
+
+.gb {
+  min-height: 100%;
+  background: var(--cream);
+  padding-bottom: 34px;
+  animation: fadeIn var(--t-screen) var(--ease-out) both;
+}
+
+.gb-body {
+  display: grid;
+  gap: 12px;
+  padding: 16px 14px 0;
+}
+
+/* ── contador de expiración ───────────────────────────────────────── */
+.gb-expiry {
+  border-radius: var(--r-md);
+  padding: 15px 16px;
+  color: #FFF;
+  /* El degradado naranja→ámbar de la referencia. */
+  background: linear-gradient(100deg, #FF4A17 0%, #FF7A2F 55%, #F5A623 100%);
+  box-shadow: var(--elev-2);
+}
+.gb-expiry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gb-expiry-label {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.gb-expiry-time {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(21px, 6.4vw, 26px);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, .2);
+  padding: 7px 13px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  flex: none;
+}
+.gb-expiry-note {
+  margin: 10px 0 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .92);
+}
+
+/* ── guarda lo vivido ─────────────────────────────────────────────── */
+.gb-save-head {
+  margin: 8px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.gb-actions { display: grid; gap: 9px; margin-top: 2px; }
+.gb-act {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 14px;
+  min-height: 68px;
+  background: var(--paper);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: scale(.98); }
+}
+.gb-act-icon {
+  width: 42px; height: 42px;
+  flex: none;
+  border-radius: var(--r-sm);
+  color: #FFF;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+.gb-act-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.gb-act-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.gb-act-sub {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.gb-act-chev {
+  flex: none;
+  font-size: 19px;
+  color: rgb(var(--ink-rgb) / .3);
+}
+
+/* ── llamadas finales ─────────────────────────────────────────────── */
+.gb-cta {
+  margin-top: 4px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  border-radius: var(--r-pill);
+  background: var(--surface-inverse);
+  color: var(--on-dark-cream);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -.01em;
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: scale(.97); }
+}
+/* ── resumen del viaje (recibo del póster) ────────────────────────── */
+.gb-sum {
+  position: relative;
+  margin-top: 6px;
+  padding: 16px 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--paper-warm);
+  box-shadow: var(--elev-2);
+}
+.gb-sum-logo {
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -.035em;
+  margin-bottom: 11px;
+}
+.gb-sum-pop { color: var(--ink); }
+.gb-sum-space { color: var(--orange-text); }
+
+.gb-sum-head {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.gb-sum-name {
+  margin: 3px 0 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+}
+.gb-sum-date {
+  margin: 1px 0 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+}
+
+.gb-sum-mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  margin: 12px 0 13px;
+}
+.gb-sum-tile { border-radius: var(--r-xs); }
+
+.gb-sum-stats {
+  margin: 0;
+  display: grid;
+  gap: 7px;
+
+  > div { display: flex; align-items: center; gap: 9px; }
+  dt { margin: 0; width: 20px; flex: none; color: var(--orange-text); line-height: 0; }
+  dd {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+
+    strong { color: var(--ink); font-weight: 700; }
+  }
+}
+
+/* La línea punteada del recibo. */
+.gb-sum-cut {
+  height: 1px;
+  margin: 14px 0 12px;
+  background-image: linear-gradient(90deg, rgba(23, 21, 18, .3) 50%, transparent 50%);
+  background-size: 7px 1px;
+}
+
+.gb-sum-words {
+  margin: 0;
+  /* Deja sitio al sello rotado de la esquina: antes se comía una palabra. */
+  padding-right: 92px;
+  min-height: 62px;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+@media (max-width: 359px) {
+  .gb-sum-words { padding-right: 0; min-height: 0; }
+  .gb-sum-stamp { position: static; display: inline-block; margin-top: 10px; }
+}
+
+.gb-sum-stamp {
+  position: absolute;
+  right: 14px; bottom: 14px;
+  padding: 7px 9px;
+  border: 1.5px solid rgb(var(--ink-rgb) / .28);
+  border-radius: var(--r-xs);
+  transform: rotate(-6deg);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: .1em;
+  line-height: 1.5;
+  text-align: center;
+  color: rgb(var(--ink-rgb) / .5);
+}
+
+.gb-recap {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 46px;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--orange-text);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+
+  &:active { background: var(--glow); }
+}
+
+.gb-bye {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 19px;
+}
+
+.gb-demo {
+  margin: 6px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .1em;
+  line-height: 1.8;
+  color: rgb(var(--ink-rgb) / .36);
+}
+
+/* ── responsive ───────────────────────────────────────────────────── */
+@media (min-width: 600px) { .gb-body { max-width: 560px; margin-inline: auto; } }
+@media (min-width: 1024px) { .gb-body { max-width: 680px; } }
+
+@media (prefers-reduced-motion: reduce) { .gb { animation: none; } }
+
+.summary-back { display:flex;justify-content:space-between;padding:18px;font-size:13px; }
+.gb-sum { background:var(--paper-tint); }

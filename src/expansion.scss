@@ -1,0 +1,41 @@
+/* =====================================================================
+   POPSPACE — Shared Experience Expansion (RADAR · SPLIT · MEMORIES · CINEMA)
+   Identidades de módulo encima de los tokens semánticos de styles.scss.
+   Los colores de marca de cada módulo son fijos (no cambian con el tema);
+   las superficies siguen el tema mediante los tokens existentes.
+   ===================================================================== */
+:root {
+  /* POP RADAR — lima, tinta y tonos cartográficos */
+  --radar-lime: #C6F432;
+  --radar-lime-soft: #EEF8D2;
+  --radar-ink: #10140C;
+  --radar-ink-2: #1B2316;
+  --radar-sage: #9DB38A;
+  --radar-sand: #E9E2CC;
+  --radar-water: #9CC7C1;
+  --radar-fresh: #7BE36A;
+  --radar-stale: #F2C14E;
+  --radar-old: #A79F92;
+
+  /* POP SPLIT — esmeralda y crema */
+  --split-emerald: #0F7A55;
+  --split-emerald-deep: #0A5A3F;
+  --split-emerald-soft: #E2F1E8;
+  --split-cream: #F6F0E2;
+  --split-owe: #C2412D;
+  --split-get: #0F7A55;
+
+  /* POP MEMORIES — cálidos de álbum */
+  --memories-honey: #E7A04B;
+  --memories-terracotta: #A94730;
+  --memories-paper: #F7EEDC;
+  --memories-tape: rgba(240, 214, 160, .78);
+
+  /* POP CINEMA — negro de sala, marfil y ámbar */
+  --cinema-black: #0B0A09;
+  --cinema-ivory: #F3EBDD;
+  --cinema-amber: #F2B544;
+  --cinema-red: #B8322A;
+
+  --font-hand: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
+}

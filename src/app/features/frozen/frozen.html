@@ -1,0 +1,100 @@
+<div class="frozen">
+  <header class="ed-top">
+    <button class="ed-round" aria-label="Volver" (click)="go('/sala')">
+      <app-pop-icon name="arrowLeft" [size]="19" /></button
+    ><span class="ed-brand">POP<span>SPACE</span></span
+    ><span class="fz-status"><app-pop-icon name="snow" [size]="13" />Solo lectura</span>
+  </header>
+  <main class="fz-body">
+    <div class="ed-kicker">Los planes terminan. Lo vivido se queda.</div>
+    <h1 class="ed-heading">El viaje terminó.<br />Qué buena historia.</h1>
+    <p class="ed-description">
+      Las fotos, las risas y los planes también cuentan.<br />Guarda ese pedacito de lo que vivieron
+      juntos.
+    </p>
+    <section class="fz-memory">
+      <app-photo
+        class="fz-photo"
+        frame="bleed"
+        ratio="4 / 3"
+        [src]="photos.sunset"
+        alt="Atardecer sobre Guatapé"
+      />
+      <div class="fz-veil"></div>
+      <span class="fz-sticker"><app-pop-icon name="heart" [size]="14" />VIVIDO JUNTOS</span>
+      <div class="fz-memory-id">
+        <h2 class="hand-title">{{ title() }} ♡</h2>
+        <p>{{ dates() }}</p>
+      </div>
+      <span class="fz-tape"></span>
+    </section>
+    <div class="fz-stats">
+      <div>
+        <app-pop-icon name="image" [size]="19" /><strong>{{ stats().photos }}</strong
+        ><span>miradas</span>
+      </div>
+      <div>
+        <app-pop-icon name="note" [size]="19" /><strong>{{ stats().notes }}</strong
+        ><span>notas</span>
+      </div>
+      <div>
+        <app-pop-icon name="users" [size]="19" /><strong>{{ stats().people }}</strong
+        ><span>personas</span>
+      </div>
+    </div>
+    <section class="fz-countdown">
+      <span class="fz-count-icon"><app-pop-icon name="hourglass" [size]="23" /></span>
+      <div>
+        <h2>Aún puedes llevarte lo vivido</h2>
+        @if (api.expired()) {
+          <p>El espacio ya cerró. Fotos, notas y mensajes se borran para siempre el</p>
+          <strong class="fz-purge">{{ api.purgeText() }}</strong>
+        } @else {
+          <p>Se cierra en</p>
+          <strong>{{ state.countdown() }}</strong>
+          @if (api.connected()) {
+            <p>Después tendrán 48 horas para descargarlo antes de que se borre.</p>
+          }
+        }
+      </div>
+    </section>
+    <button class="ed-primary recap-btn" (click)="go('/recap')">
+      <app-pop-icon name="play" [size]="19" />Revivir nuestro viaje<app-pop-icon
+        name="arrow"
+        [size]="18"
+      />
+    </button>
+    <div class="ed-section"><h2>Guarda lo que importa</h2></div>
+    <div class="fz-takeout">
+      <button (click)="download()">
+        <span class="fz-takeout-icon"><app-pop-icon name="download" [size]="22" /></span>
+        <div>
+          <h3>Llévate todo el Popspace</h3>
+          <p>Fotos, notas y planes en un archivo ZIP.</p>
+        </div>
+        <app-pop-icon name="chev" [size]="16" /></button
+      ><button (click)="download(true)">
+        <span class="fz-takeout-icon fz-icon-soft"><app-pop-icon name="image" [size]="22" /></span>
+        <div>
+          <h3>Solo las fotos</h3>
+          <p>Todas las miradas, en una sola descarga.</p>
+        </div>
+        <app-pop-icon name="chev" [size]="16" />
+      </button>
+    </div>
+    <div class="fz-readonly">
+      <span><app-pop-icon name="lock" [size]="18" /></span>
+      <div>
+        <h2>El espacio está congelado</h2>
+        <p>
+          Ya no se puede añadir contenido. Puedes consultar y descargar los recuerdos antes de que
+          el espacio desaparezca.
+        </p>
+      </div>
+    </div>
+    <button class="ed-link" (click)="go('/cierre')">
+      Ver el resumen del espacio<app-pop-icon name="arrow" [size]="13" />
+    </button>
+    <p class="fz-goodbye hand-note">Gracias por hacerlo real. ♡</p>
+  </main>
+</div>

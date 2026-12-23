@@ -1,0 +1,230 @@
+<app-studio-tools />
+<div class="ms">
+  <header class="ms-top">
+    <button class="ms-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="chevLeft" [size]="20" />
+    </button>
+    <h1 class="ms-head">Momentos</h1>
+    <button class="ms-round" aria-label="Más opciones" (click)="openTakeout()">
+      <app-pop-icon name="more" [size]="19" />
+    </button>
+  </header>
+
+  <!-- ══ PESTAÑAS ══ -->
+  <nav class="ms-tabs" role="tablist">
+    @for (t of tabs; track t) {
+      <button
+        class="ms-tab"
+        role="tab"
+        [class.is-on]="tab() === t"
+        [attr.aria-selected]="tab() === t"
+        (click)="pickTab(t)"
+      >
+        {{ t }}
+      </button>
+    }
+  </nav>
+
+  <!-- ══ NOTAS ══ -->
+  @if (tab() === 'Notas') {
+    <button class="experience-secondary" (click)="ui.openSheet('notes')">
+      + Añadir una nota al viaje
+    </button>
+    @if (api.connected()) {
+      @if (notes().length) {
+        @for (n of notes(); track n.text + n.when) {
+          <article class="ms-note">
+            <p class="ms-note-text">{{ n.text }}</p>
+            <span class="ms-note-meta">{{ n.author }} · {{ n.when }}</span>
+          </article>
+        }
+      } @else {
+        <p class="ms-empty ms-gap">Todavía nadie ha dejado una nota en este espacio.</p>
+      }
+    } @else {
+      <p class="ms-empty ms-gap">
+        Las notas son contenido real del espacio. Entra con un código y aparecerán aquí las que
+        escriba el grupo.
+      </p>
+    }
+  }
+
+  @if (tab() === 'Momentos' || tab() === 'Recap') {
+    <!-- ══ HERO DEL RECAP ══ -->
+    <section class="ms-hero">
+      <app-photo
+        class="ms-hero-photo"
+        frame="card"
+        ratio="4 / 3"
+        [src]="hero"
+        alt="Recap del viaje"
+      />
+      <div class="ms-hero-veil"></div>
+      <div class="ms-hero-text">
+        <h2 class="hand-title ms-hero-title">Nuestro<br />Recap</h2>
+        <p class="ms-hero-place">{{ state.name() }} {{ state.emoji() }}</p>
+        <p class="ms-hero-date">{{ dateLine() }}</p>
+      </div>
+    </section>
+
+    <!-- ══ ESTADÍSTICAS ══ -->
+    <div class="ms-stats">
+      @for (s of stats(); track s.label) {
+        <div class="ms-stat">
+          <span class="ms-stat-ic" [style.background]="s.tint">
+            <app-pop-icon [name]="s.icon" [size]="16" />
+          </span>
+          <span class="ms-stat-value">{{ s.value }}</span>
+          <span class="ms-stat-label">{{ s.label }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- ══ MOMENTOS DESTACADOS ══ -->
+    @if (tab() === 'Momentos') {
+      <section class="ms-moments">
+        <h2 class="ms-section">Momentos destacados <span class="hand-rule ms-rule"></span></h2>
+        <p class="ms-section-sub">Los instantes que hicieron único este viaje.</p>
+
+        @if (hasMoments()) {
+          <div class="ms-line">
+            @for (m of moments(); track m.title + m.time) {
+              <article class="ms-moment">
+                <div class="ms-moment-rail">
+                  <span class="ms-moment-date">{{ m.date }}</span>
+                  <span class="ms-moment-time">{{ m.time }}</span>
+                  <span class="ms-moment-dot"></span>
+                </div>
+                <div class="ms-moment-card">
+                  @if (m.photo) {
+                    <app-photo
+                      class="ms-moment-photo"
+                      frame="card"
+                      ratio="1"
+                      [src]="m.photo"
+                      [alt]="m.title"
+                    />
+                  } @else {
+                    <span class="ms-moment-photo ms-moment-photo--blank" aria-hidden="true">
+                      <app-pop-icon name="star4" [size]="20" />
+                    </span>
+                  }
+                  <span class="ms-moment-text">
+                    <span class="ms-moment-title">{{ m.title }}</span>
+                    @if (m.body) {
+                      <span class="ms-moment-body">{{ m.body }}</span>
+                    }
+                  </span>
+                  <span class="ms-moment-side">
+                    <button class="ms-moment-more" aria-label="Opciones" (click)="makeRecap()">
+                      <app-pop-icon name="moreV" [size]="16" />
+                    </button>
+                    @if (m.id || !api.connected()) {
+                      <button
+                        class="ms-moment-likes"
+                        aria-label="Me gusta este momento"
+                        (click)="likeMoment(m)"
+                      >
+                        <app-pop-icon name="heart" [size]="11" [solid]="true" /> {{ m.likes }}
+                      </button>
+                    }
+                  </span>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="ms-empty">
+            Todavía no hay momentos registrados en este espacio. Aparecerán solos conforme el grupo
+            use el Popspace.
+          </p>
+        }
+      </section>
+    }
+
+    <!-- ══ FRASE DEL VIAJE ══ -->
+    <section class="ms-quote">
+      <app-pop-icon class="ms-quote-mark" name="quote" [size]="20" />
+      <div class="ms-quote-text">
+        @if (!api.connected() || api.isHost()) {
+          <button class="experience-secondary" (click)="studio.open('quote')">
+            <app-pop-icon name="note" [size]="16" />Personalizar frase
+          </button>
+        }
+        <span class="ms-quote-head">Nuestro viaje en una frase</span>
+        @if (quote()) {
+          <p class="ms-quote-body">«{{ quote() }}»</p>
+        } @else {
+          <p class="ms-quote-body ms-quote-body--empty">Todavía sin frase. La escribe el anfitrión.</p>
+        }
+      </div>
+    </section>
+
+    <!-- ══ TOP MOMENTOS ══ -->
+    <section class="ms-top-moments">
+      <h2 class="ms-section ms-section--sm">
+        <app-pop-icon name="crown" [size]="17" /> Nuestros top momentos
+      </h2>
+      <div class="ms-top-row">
+        @for (p of mosaic(); track p; let i = $index) {
+          <app-photo
+            class="ms-top-photo"
+            frame="card"
+            ratio="1"
+            [src]="p"
+            alt="Momento destacado"
+          />
+        }
+        @if (topRest() > 0) {
+          <span class="ms-top-rest">+{{ topRest() }}</span>
+        }
+        @if (!mosaic().length) {
+          <p class="ms-empty">Las fotos del grupo aparecerán aquí.</p>
+        }
+      </div>
+    </section>
+
+    <!-- ══ CHECKLIST DEL VIAJE ══ -->
+    <section class="ms-check">
+      <header class="ms-check-top">
+        <h2 class="ms-check-head">
+          <app-pop-icon name="checkbox" [size]="16" /> Checklist del viaje
+        </h2>
+        <span class="ms-check-count">{{ checked() }}/{{ demoChecks().length }} completadas</span>
+      </header>
+      <div class="ms-check-bar">
+        <span
+          class="ms-check-fill"
+          [style.width.%]="demoChecks().length ? (checked() / demoChecks().length) * 100 : 0"
+        ></span>
+      </div>
+      @for (c of demoChecks(); track c) {
+        <div class="ms-check-row">
+          <span class="ms-check-box" [style.opacity]="c.done ? 1 : 0.3">
+            @if (c.done) {
+              <app-pop-icon name="check" [size]="11" [stroke]="2.8" />
+            }
+          </span>
+          <span class="ms-check-label">{{ c.label }}</span>
+        </div>
+      }
+    </section>
+
+    <!-- ══ CREA TU RECAP ══ -->
+    <button class="ms-make" (click)="makeRecap()">
+      <span class="ms-make-ic"><app-pop-icon name="share" [size]="18" /></span>
+      <span class="ms-make-text">
+        <span class="ms-make-title">Crea tu propio Recap</span>
+        <span class="ms-make-sub"
+          >Revive, personaliza y comparte los mejores momentos de tu viaje.</span
+        >
+      </span>
+    </button>
+
+    <button class="ms-end" (click)="goFinished()">
+      {{ api.connected() ? 'Ir al cierre del espacio' : 'Cerrar el espacio' }}
+      <app-pop-icon name="chev" [size]="13" />
+    </button>
+  }
+
+</div>

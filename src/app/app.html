@@ -1,0 +1,14 @@
+<div class="stage">
+  <div
+    class="shell"
+    [style.filter]="roomFilter()"
+    [style.--accent]="state.accent()"
+  >
+    @if (mode.demo()) {
+      <popspace-demo-bar />
+    }
+    <router-outlet />
+    <popspace-sheet />
+    <popspace-toast />
+  </div>
+</div>

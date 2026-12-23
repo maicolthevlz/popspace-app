@@ -1,0 +1,524 @@
+/* POPSHOT — cámara colectiva (póster nov-2026). */
+
+.ps {
+  min-height: 100%;
+  background: var(--cream);
+  padding-bottom: 34px;
+  animation: fadeIn var(--t-screen) var(--ease-out) both;
+}
+
+/* ── cabecera de marca ────────────────────────────────────────────── */
+.ps-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.ps-round {
+  width: 36px; height: 36px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--t-press) ease;
+
+  &:active { background: var(--gentle); }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: 1px; }
+}
+@media (hover: hover) { .ps-round:hover { background: var(--gentle); } }
+
+.ps-brand { display: inline-flex; align-items: center; gap: 7px; }
+.ps-brand-pop {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+.ps-brand-tag {
+  padding: 3px 9px;
+  border-radius: var(--r-xs);
+  background: var(--danger);
+  color: #FFF;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: -.02em;
+}
+
+/* ── hero ─────────────────────────────────────────────────────────── */
+.ps-hero {
+  position: relative;
+  margin: 0 14px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--elev-2);
+}
+.ps-hero-photo { display: block; width: 100%; }
+.ps-hero-veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(23, 21, 18, .5) 0%,
+    rgba(23, 21, 18, .16) 34%,
+    rgba(23, 21, 18, .68) 78%,
+    rgba(23, 21, 18, .86) 100%);
+}
+.ps-hero-text {
+  position: absolute;
+  left: 16px; right: 16px; bottom: 16px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.ps-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: var(--r-pill);
+  background: rgba(23, 21, 18, .62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFF;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 12px;
+
+  app-pop-icon { color: var(--danger); }
+}
+.ps-title { margin: 12px 0 0; display: grid; justify-items: center; }
+.ps-title-a {
+  font-size: clamp(30px, 9vw, 40px);
+  line-height: .95;
+  color: #FFF;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+.ps-title-b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 10vw, 44px);
+  line-height: .95;
+  letter-spacing: -.035em;
+  color: #FFF;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+.ps-lede {
+  margin: 9px 0 0;
+  max-width: 26em;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .9);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+}
+
+/* El contador gigante del póster */
+.ps-count {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(46px, 16vw, 72px);
+  line-height: 1;
+  letter-spacing: -.04em;
+  color: #FFF;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, .5);
+  font-variant-numeric: tabular-nums;
+
+  &.is-live { animation: pulseCount .95s var(--ease-out) infinite; }
+  &.is-open { color: var(--danger); }
+  &.is-idle { font-size: clamp(34px, 11vw, 52px); opacity: .9; }
+  &.is-done { font-size: clamp(30px, 9vw, 42px); }
+}
+@keyframes pulseCount {
+  0%   { transform: scale(1); }
+  28%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.ps-count-foot {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .14em;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, .78);
+}
+
+/* ── cuerpo ───────────────────────────────────────────────────────── */
+.ps-body {
+  display: grid;
+  gap: 11px;
+  padding: 13px 14px 0;
+}
+
+/* ── acción principal ─────────────────────────────────────────────── */
+.ps-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  min-height: 62px;
+  border-radius: var(--r-pill);
+  background: var(--danger);
+  color: #FFF;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(255, 74, 23, .32);
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: scale(.97); }
+  &:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  &:disabled { opacity: .65; }
+  &.is-busy { opacity: .7; }
+
+  /* Esperando la cuenta atrás: presente pero no invita a tocar. */
+  &--wait {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--elev-1);
+    cursor: default;
+
+    app-pop-icon { color: var(--danger); }
+  }
+}
+.ps-cta-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.ps-cta-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16.5px;
+  letter-spacing: -.015em;
+}
+.ps-cta-sub {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  opacity: .88;
+}
+
+/* ── preparación del disparo ──────────────────────────────────────── */
+.ps-setup {
+  display: grid;
+  gap: 9px;
+  padding: 13px 14px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.ps-setup-input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgb(var(--ink-rgb) / .14);
+  background: var(--cream);
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+
+  &:focus-visible { border-color: var(--danger); box-shadow: 0 0 0 3px var(--glow); }
+  &::placeholder { color: rgb(var(--ink-rgb) / .34); }
+}
+.ps-secs { display: flex; gap: 7px; }
+.ps-sec {
+  flex: 1;
+  min-height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--cream);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: background var(--t-soft) ease, color var(--t-soft) ease;
+
+  &.is-on { background: var(--danger); color: #FFF; }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+}
+
+/* ── tarjetas ─────────────────────────────────────────────────────── */
+.ps-card {
+  padding: 13px 14px 15px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.ps-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+.ps-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -.01em;
+  color: var(--ink);
+
+  app-pop-icon { color: var(--danger); flex: none; }
+}
+.ps-card-count {
+  flex: none;
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+}
+.ps-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-soft);
+
+  &:active { color: var(--orange-text); }
+}
+@media (hover: hover) { .ps-link:hover { color: var(--orange-text); } }
+
+/* ── participantes ────────────────────────────────────────────────── */
+.ps-roster { display: flex; flex-wrap: wrap; gap: 9px; }
+.ps-face-wrap { position: relative; width: 42px; height: 42px; flex: none; }
+.ps-face {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  filter: grayscale(.55);
+  opacity: .62;
+  transition: filter var(--t-soft) ease, opacity var(--t-soft) ease;
+}
+/* Quien ya capturó recupera el color: el check es un hecho del servidor. */
+.ps-face-wrap.is-done .ps-face { filter: none; opacity: 1; }
+.ps-face-tick {
+  position: absolute;
+  right: -2px; bottom: -2px;
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  background: var(--yes);
+  color: #FFF;
+  border: 2px solid var(--paper);
+  font-style: normal;
+  display: flex; align-items: center; justify-content: center;
+}
+.ps-roster-line {
+  margin: 11px 0 0;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+/* Sin espacio conectado la línea es una declaración, no un dato. */
+.ps:has(.ps-demo) .ps-roster-line {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .1em;
+  line-height: 1.7;
+}
+
+/* ── permisos ─────────────────────────────────────────────────────── */
+.ps-perm {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.ps-perm-ic {
+  width: 36px; height: 36px;
+  flex: none;
+  border-radius: var(--r-xs);
+  background: var(--cream);
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+}
+.ps-perm-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.ps-perm-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.ps-perm-sub {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+}
+.ps-perm-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: var(--gentle);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-micro);
+
+  &.is-concedido { background: var(--yes-soft); color: #1F6B3A; }
+  &.is-denegado { background: var(--glow); color: var(--stop); }
+}
+
+/* ── mosaico de ángulos ───────────────────────────────────────────── */
+.ps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.ps-tile {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--cream);
+}
+.ps-tile-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ps-tile-wait {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: rgb(var(--ink-rgb) / .25);
+}
+.ps-tile-cap {
+  position: absolute;
+  left: 4px; right: 4px; bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  border-radius: var(--r-pill);
+  background: rgba(23, 21, 18, .62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #FFF;
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-empty {
+  margin: 0;
+  padding: 16px 14px;
+  border-radius: var(--r-sm);
+  background: var(--cream);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ── resultado ────────────────────────────────────────────────────── */
+.ps-result-sub {
+  margin: -5px 0 12px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.ps-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.ps-act {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 11px 4px 12px;
+  border-radius: var(--r-sm);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  line-height: 1.3;
+  text-align: center;
+  transition: transform var(--t-press) var(--spring), background var(--t-press) ease;
+
+  app-pop-icon { color: var(--danger); }
+  &:active { transform: scale(.95); background: var(--glow); }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+}
+
+.ps-detail-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 18px 0 9px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+
+  app-pop-icon { color: var(--danger); }
+}
+.ps-detail {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+
+  > div { display: flex; align-items: center; gap: 10px; }
+  dt { margin: 0; width: 18px; flex: none; color: var(--ink-soft); line-height: 0; }
+  dd {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+}
+
+.ps-close {
+  width: 100%;
+  min-height: 46px;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--stop);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+
+  &:active { background: var(--glow); }
+}
+
+.ps-demo {
+  margin: 6px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .1em;
+  line-height: 1.8;
+  color: rgb(var(--ink-rgb) / .38);
+}
+
+/* ── responsive ───────────────────────────────────────────────────── */
+@media (min-width: 600px) {
+  .ps-hero, .ps-body { max-width: 560px; margin-inline: auto; }
+}
+@media (min-width: 1024px) {
+  .ps-hero, .ps-body { max-width: 680px; }
+  .ps-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps { animation: none; }
+  .ps-count.is-live { animation: none; }
+}
+
+.ps-camera-preview { width: 100%; max-height: 260px; object-fit: cover; border-radius: 20px; transform: scaleX(-1); }
+
+.ps-brand { font-style: italic; }
+
+.ps-brand-pop { font-size: 23px; font-weight: 900; font-style: italic; letter-spacing: -.07em; background: linear-gradient(90deg, #171512 0 43%, #ff4a17 43%); background-clip: text; -webkit-text-fill-color: transparent; }
+.ps-brand-tag { font-family: 'Caveat', cursive; font-size: 20px; line-height: 1; font-weight: 800; transform: rotate(-3deg); }
+.ps-title-b { font-family: 'Caveat', cursive; font-size: clamp(44px, 14vw, 62px); font-style: italic; font-weight: 800; position: relative; padding-bottom: 10px; }
+.ps-title-b::after { content: ''; position: absolute; height: 5px; background: #ff6109; bottom: 0; left: 6%; right: 2%; border-radius: 100%; transform: rotate(-7deg); }
+.ps-count { font-family: 'Caveat', cursive; font-weight: 800; }
+.ps-count.is-idle { font-size: 70px; }
+.ps-hero-text { top: 24px; bottom: 16px; grid-template-rows: auto auto auto 1fr auto auto; }
+.ps-count { align-self: end; grid-row: 5; }
+.ps-count-foot { grid-row: 6; }
+.ps-lede { max-width: 24em; }

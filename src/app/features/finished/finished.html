@@ -1,0 +1,50 @@
+<div class="finished">
+
+  <!-- ══ LA FOTO RASGADA ══ -->
+  <div class="fn-shot">
+    <app-photo class="fn-photo" frame="bleed" ratio="4 / 3" [src]="hero" alt="El grupo al atardecer" />
+    <span class="fn-tear"></span>
+  </div>
+
+  <div class="fn-body">
+
+    <span class="fn-seal"><app-pop-icon name="check" [size]="20" [stroke]="2.8" /></span>
+
+    <h2 class="hand-title fn-title">Este Popspace<br />terminó</h2>
+    <p class="fn-sub">Estuvo activo durante 3 días</p>
+
+    <!-- ══ LO QUE HUBO ══ -->
+    <div class="fn-stats">
+      @for (s of finalStats(); track s.label) {
+        <div class="fn-stat">
+          <span class="fn-stat-ic"><app-pop-icon [name]="s.icon" [size]="19" /></span>
+          <span class="fn-stat-value">{{ s.value }}</span>
+          <span class="fn-stat-label">{{ s.label }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- ══ LOS RECORTES ══ -->
+    <div class="fn-prints" aria-hidden="true">
+      @for (p of prints; track p; let i = $index) {
+        <span class="fn-print" [class]="'fn-print--' + i">
+          <app-photo class="fn-print-photo" frame="card" ratio="1" [src]="p" alt="" />
+        </span>
+      }
+    </div>
+
+    <p class="hand-note fn-thanks">Gracias por ser parte<br />de este momento</p>
+
+    <button class="fn-cta" (click)="restart()">
+      Crear otro Popspace <app-pop-icon name="arrow" [size]="16" />
+    </button>
+
+    <p class="fn-foot">
+      @if (connected()) {
+        SE BORRA POR COMPLETO 48 H DESPUÉS DEL CIERRE · SIN COPIAS
+      } @else {
+        CIFRAS DE DEMOSTRACIÓN · EN UN ESPACIO REAL SALEN DEL HISTORIAL DEL SERVIDOR
+      }
+    </p>
+  </div>
+</div>

@@ -1,0 +1,207 @@
+<div class="my-home">
+  <header class="ed-top">
+    <span class="ed-brand">POP<span>SPACE</span></span
+    ><button
+      class="my-profile"
+      aria-label="Mi perfil en este dispositivo"
+      (click)="profileOpen.set(true)"
+    >
+      {{ library.alias().charAt(0).toUpperCase() || 'Tú' }}
+    </button>
+  </header>
+  <main class="my-body">
+    <div class="ed-kicker">{{ greeting() }}</div>
+    <h1 class="ed-heading">Tus planes.<br />Tu gente. Tu espacio.</h1>
+    <p class="ed-description">Un lugar para organizarse y vivir el momento juntos.</p>
+    <div class="my-main-actions">
+      <button class="ed-primary" (click)="create()">
+        <app-pop-icon name="plus" [size]="20" />Crear un Popspace</button
+      ><button class="ed-secondary" (click)="join()">
+        <app-pop-icon name="link" [size]="19" />Tengo una invitación
+      </button>
+      <button class="ed-link" (click)="scan()">
+        <app-pop-icon name="scan" [size]="17" />Escanear un código QR
+      </button>
+    </div>
+    <div class="ed-section">
+      <h2>Mis espacios</h2>
+      <button class="my-refresh" [disabled]="library.refreshing()" (click)="library.refresh()">
+        <app-pop-icon name="reload" [size]="14" />{{
+          library.refreshing() ? 'Actualizando…' : 'Actualizar'
+        }}
+      </button>
+    </div>
+    <nav class="my-tabs" aria-label="Filtrar mis espacios">
+      <button [class.is-on]="filter() === 'activos'" (click)="filter.set('activos')">
+        En marcha</button
+      ><button [class.is-on]="filter() === 'recuerdos'" (click)="filter.set('recuerdos')">
+        Finalizados
+      </button>
+    </nav>
+    @if (message()) {
+      <p class="my-error" role="alert">{{ message() }}</p>
+    }
+    <div class="my-list">
+      @for (s of cards(); track s.code) {
+        <article class="my-card">
+          <button class="my-card-main" [disabled]="opening() === s.code" (click)="open(s)">
+            <app-photo class="my-card-photo" [src]="cover(s)" [alt]="s.title" ratio="1" />
+            <div>
+              <span class="my-card-role">{{
+                s.role === 'host'
+                  ? 'ORGANIZAS TÚ'
+                  : s.role === 'cohost'
+                    ? 'COANFITRIÓN'
+                    : 'FORMAS PARTE'
+              }}</span>
+              <h3>{{ s.title }} {{ s.emoji }}</h3>
+              <p>
+                <app-pop-icon name="users" [size]="12" />{{ s.people }}
+                {{ s.people === 1 ? 'persona' : 'personas' }}
+              </p>
+              <small [class.is-muted]="s.access !== 'verified'"
+                ><app-pop-icon name="clock" [size]="11" />{{
+                  opening() === s.code ? 'Abriendo…' : expiry(s)
+                }}</small
+              >
+            </div>
+            <app-pop-icon name="chev" [size]="17" /></button
+          ><button
+            class="my-card-more"
+            [attr.aria-label]="'Opciones de ' + s.title"
+            (click)="removing.set(removing() === s.code ? '' : s.code)"
+          >
+            <app-pop-icon name="more" [size]="17" />
+          </button>
+          @if (removing() === s.code) {
+            <div class="my-forget">
+              <span>Quitar de este dispositivo no elimina el espacio del grupo.</span
+              ><button (click)="forget(s.code)">Quitar de mis espacios</button
+              ><button (click)="removing.set('')">Cancelar</button>
+            </div>
+          }
+        </article>
+      } @empty {
+        <section class="my-empty">
+          <span
+            ><app-pop-icon [name]="filter() === 'activos' ? 'calendar' : 'heart'" [size]="29"
+          /></span>
+          <h3>
+            {{
+              filter() === 'activos'
+                ? 'Aquí empiezan tus próximas historias'
+                : 'Todavía quedan historias por vivir'
+            }}
+          </h3>
+          <p>
+            {{
+              filter() === 'activos'
+                ? 'Crea un plan o abre una invitación. Tus espacios aparecerán aquí cuando vuelvas.'
+                : 'Los espacios que terminen aparecerán aquí mientras sigan disponibles.'
+            }}
+          </p>
+          @if (filter() === 'activos') {
+            <button (click)="create()">
+              Crear mi primer espacio<app-pop-icon name="arrow" [size]="15" />
+            </button>
+          }
+        </section>
+      }
+    </div>
+    @if (library.incoming().length) {
+      <div class="ed-section">
+        <h2>Te están esperando</h2>
+        <span>Invitaciones abiertas</span>
+      </div>
+      <div class="my-incoming">
+        @for (i of library.incoming(); track i.token) {
+          <article>
+            <button (click)="invite(i.token)">
+              <app-pop-icon name="mail" [size]="22" />
+              <div>
+                <strong>{{ i.title }}</strong
+                ><span>Ver invitación y unirme</span>
+              </div>
+              <app-pop-icon name="chev" [size]="15" /></button
+            ><button aria-label="Descartar invitación" (click)="library.dismissInvite(i.token)">
+              <app-pop-icon name="close" [size]="14" />
+            </button>
+          </article>
+        }
+      </div>
+    }
+    <div class="ed-section">
+      <h2>Descubre Popspace</h2>
+      <span>A tu ritmo</span>
+    </div>
+    <button class="my-demo" (click)="explore()">
+      <app-photo
+        class="my-demo-photo"
+        [example]="true"
+        [src]="demoPhoto"
+        alt="Viaje de demostración a Guatapé"
+        ratio="16 / 9"
+      /><span class="my-demo-shade"></span
+      ><span class="my-demo-badge"
+        ><app-pop-icon name="play" [size]="11" />ESPACIO DE DEMOSTRACIÓN</span
+      ><span class="my-demo-copy"
+        ><strong class="hand-title">Viaje a Guatapé 🌴</strong
+        ><span>Explora un plan completo con fotos, juegos y personas.</span
+        ><b>Entrar y probar<app-pop-icon name="arrow" [size]="16" /></b
+      ></span>
+    </button>
+    <button class="my-qr" (click)="qr()">
+      <span><app-pop-icon name="qr" [size]="26" /></span>
+      <div>
+        <h2>De un enlace a un encuentro</h2>
+        <p>Crea un QR para compartir tu próximo plan.</p>
+      </div>
+      <app-pop-icon name="arrow" [size]="18" />
+    </button>
+    <p class="my-device">
+      <app-pop-icon name="lock" [size]="12" />Tus accesos se recuerdan en este dispositivo.
+    </p>
+    <p class="my-foot hand-note">Mismas personas. Más historias. ♡</p>
+  </main>
+  @if (profileOpen()) {
+    <div class="my-overlay" (click)="profileOpen.set(false)">
+      <section
+        class="my-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mi perfil"
+        (click)="$event.stopPropagation()"
+      >
+        <button class="my-dialog-close" aria-label="Cerrar" (click)="profileOpen.set(false)">
+          <app-pop-icon name="close" [size]="20" />
+        </button>
+        <h2 class="ed-heading">Así te conocemos.</h2>
+        <label for="my-alias"
+          >Tu nombre<input id="my-alias" maxlength="40" [(ngModel)]="alias"
+        /></label>
+        <p>
+          Este nombre se sugerirá cuando crees o te unas a un espacio. Tus accesos se guardan en
+          este navegador; para entrar desde otro dispositivo, abre una invitación.
+        </p>
+        <button class="ed-primary" (click)="saveProfile()">Guardar mi nombre</button>
+        <fieldset class="my-theme">
+          <legend>Apariencia</legend>
+          <div class="my-theme-seg" role="radiogroup" aria-label="Apariencia">
+            @for (opt of themeOptions; track opt.value) {
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="theme.pref() === opt.value"
+                [class.on]="theme.pref() === opt.value"
+                (click)="pickTheme(opt.value)"
+              >
+                <app-pop-icon [name]="opt.icon" [size]="16" />{{ opt.label }}
+              </button>
+            }
+          </div>
+          <p class="my-theme-note">Se guarda en este dispositivo.</p>
+        </fieldset>
+      </section>
+    </div>
+  }
+</div>

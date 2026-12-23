@@ -1,0 +1,241 @@
+/* PARTICIPANTES — teléfono derecho del Host Center (referencia nov-2026). */
+
+.pt {
+  min-height: 100%;
+  background: var(--cream);
+  padding: 10px 14px 32px;
+  display: grid;
+  gap: 11px;
+  align-content: start;
+  animation: fadeIn var(--t-screen) var(--ease-out) both;
+}
+
+.pt-top { display: flex; align-items: center; gap: 8px; }
+.pt-back {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--t-press) ease;
+
+  &:active { background: var(--gentle); }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: 1px; }
+}
+@media (hover: hover) { .pt-back:hover { background: var(--gentle); } }
+.pt-head {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+
+/* ── filtros ──────────────────────────────────────────────────────── */
+.pt-chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+.pt-chip {
+  flex: none;
+  padding: 9px 15px;
+  min-height: 38px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 12.5px;
+  white-space: nowrap;
+  box-shadow: var(--elev-1);
+  transition: background var(--t-soft) ease, color var(--t-soft) ease;
+
+  &.is-on { background: var(--danger); color: #FFF; }
+}
+
+/* ── búsqueda ─────────────────────────────────────────────────────── */
+.pt-search-row { display: flex; gap: 8px; align-items: center; }
+.pt-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 13px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.pt-search-ic { color: var(--ink-soft); flex: none; line-height: 0; }
+.pt-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--ink);
+
+  &::placeholder { color: rgb(var(--ink-rgb) / .38); }
+  &::-webkit-search-cancel-button { filter: grayscale(1); }
+}
+.pt-add {
+  width: 44px; height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #FFF;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(255, 74, 23, .3), var(--elev-1);
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: scale(.92); }
+}
+
+/* ── filas ────────────────────────────────────────────────────────── */
+.pt-list {
+  background: var(--paper);
+  border-radius: var(--r-md);
+  padding: 4px 12px;
+  box-shadow: var(--elev-1);
+}
+.pt-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgb(var(--ink-rgb) / .07);
+
+  &:last-child { border-bottom: 0; }
+  &.is-me { background: linear-gradient(90deg, var(--glow) 0%, transparent 60%); }
+}
+.pt-face-wrap { position: relative; flex: none; }
+.pt-face { width: 42px; height: 42px; }
+.pt-live {
+  position: absolute;
+  right: 0; bottom: 0;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--yes);
+  border: 2px solid var(--paper);
+}
+.pt-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pt-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.pt-crown { color: var(--danger); flex: none; }
+.pt-since {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+}
+
+.pt-role-wrap { position: relative; flex: none; }
+.pt-role {
+  padding: 7px 11px;
+  min-height: 34px;
+  border-radius: var(--r-pill);
+  background: var(--gentle);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+
+  &--host { background: var(--glow); color: var(--orange-text); }
+  &:disabled { opacity: .72; }
+  &:not(:disabled):active { background: var(--glow); }
+}
+.pt-caret { opacity: .6; flex: none; }
+
+.pt-menu {
+  position: absolute;
+  right: 0; top: calc(100% + 6px);
+  z-index: 5;
+  display: grid;
+  min-width: 182px;
+  padding: 5px;
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  box-shadow: var(--elev-3);
+  animation: popIn var(--t-soft) var(--spring) both;
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    padding: 10px 11px;
+    min-height: 42px;
+    border-radius: var(--r-xs);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    color: var(--ink);
+
+    &:active { background: var(--cream); }
+    &.is-danger { color: var(--stop); }
+  }
+  @media (hover: hover) {
+    > button:hover { background: var(--cream); }
+  }
+}
+
+.pt-empty {
+  padding: 18px 2px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.pt-invite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  border: 1px solid rgb(var(--ink-rgb) / .12);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -.01em;
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: scale(.97); background: var(--glow); }
+}
+
+.pt-demo {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .1em;
+  line-height: 1.8;
+  color: rgb(var(--ink-rgb) / .36);
+}
+
+/* ── responsive ───────────────────────────────────────────────────── */
+@media (min-width: 600px) { .pt { max-width: 560px; margin-inline: auto; } }
+@media (min-width: 1024px) { .pt { max-width: 680px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt { animation: none; }
+  .pt-menu { animation: none; }
+}

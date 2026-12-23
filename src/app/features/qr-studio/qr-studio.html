@@ -1,0 +1,117 @@
+<div class="qs">
+  <header class="ed-top">
+    <button class="ed-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" /></button
+    ><span class="ed-brand">POP<span>SPACE</span></span
+    ><span class="qs-label">QR Studio</span>
+  </header>
+  <main class="qs-body">
+    <div class="ed-kicker">Comparte un acceso. Reúne a tu gente.</div>
+    <h1 class="ed-heading">Un pequeño código.<br />Un gran encuentro.</h1>
+    <p class="ed-description">
+      Crea un QR, compártelo o imprímelo. Al escanearlo, el plan está a un paso.
+    </p>
+    <nav class="qs-tabs" aria-label="Tipo de QR">
+      <button [class.is-on]="tab === 'espacio'" (click)="change('espacio')">
+        <app-pop-icon name="users" [size]="16" />Espacio</button
+      ><button [class.is-on]="tab === 'enlace'" (click)="change('enlace')">
+        <app-pop-icon name="link" [size]="16" />Enlace</button
+      ><button [class.is-on]="tab === 'texto'" (click)="change('texto')">
+        <app-pop-icon name="note" [size]="16" />Texto
+      </button>
+    </nav>
+    <form class="qs-form" (ngSubmit)="generate()">
+      <label
+        >Nombre de tu QR<input
+          name="label"
+          [(ngModel)]="label"
+          maxlength="80"
+          placeholder="Ej. Nuestro punto de encuentro"
+      /></label>
+      @if (tab === 'espacio') {
+        @if (mode.demo()) {
+          <p class="qs-demo-note">Este QR abre el viaje de demostración a Guatapé.</p>
+        } @else {
+          <label
+            >Tu espacio<select name="space" [(ngModel)]="code">
+              <option value="">Elige un espacio</option>
+              @for (s of library.spaces(); track s.code) {
+                <option [value]="s.code">{{ s.title }}</option>
+              }
+            </select></label
+          >
+        }
+        <label
+          >¿Para qué sirve?<select name="purpose" [(ngModel)]="kind">
+            @for (k of kinds; track k.id) {
+              <option [value]="k.id">{{ k.label }}</option>
+            }
+          </select></label
+        >
+        <p class="qs-hint">
+          <app-pop-icon name="lock" [size]="12" />Cada QR de espacio crea un enlace que el anfitrión
+          puede revocar.
+        </p>
+      } @else {
+        <label
+          >{{ tab === 'enlace' ? 'Enlace para compartir' : 'Texto para compartir'
+          }}<textarea
+            name="value"
+            [(ngModel)]="text"
+            [placeholder]="
+              tab === 'enlace' ? 'https://…' : 'Escribe una nota, indicación o mensaje…'
+            "
+            rows="3"
+            maxlength="800"
+          ></textarea>
+        </label>
+      }
+      @if (error()) {
+        <p class="qs-error" role="alert">{{ error() }}</p>
+      }
+      <button class="ed-primary" type="submit" [disabled]="busy()">
+        <app-pop-icon name="qr" [size]="20" />{{ busy() ? 'Creando tu QR…' : 'Generar QR'
+        }}<app-pop-icon name="arrow" [size]="17" />
+      </button>
+    </form>
+    @if (payload()) {
+      <section class="qs-result" aria-live="polite">
+        <span class="qs-ready"><app-pop-icon name="check" [size]="13" />Listo para compartir</span>
+        <h2>{{ savedLabel() }}</h2>
+        <div class="qs-code"><popspace-qr [data]="payload()" /></div>
+        <span class="hand-note qs-scan">escanea y nos vemos ♡</span
+        ><label class="qs-content"
+          >Contenido del QR<textarea
+            readonly
+            [value]="payload()"
+            rows="2"
+            aria-label="Contenido del QR"
+          ></textarea>
+        </label>
+        <div class="qs-downloads">
+          <button class="ed-primary" (click)="download('png')">
+            <app-pop-icon name="download" [size]="17" />Descargar PNG</button
+          ><button class="ed-secondary" (click)="download('svg')">Descargar SVG</button>
+        </div>
+        <div class="qs-sharing">
+          <button (click)="copy()">
+            <app-pop-icon [name]="copied() ? 'check' : 'copy'" [size]="16" />{{
+              copied() ? 'Copiado' : 'Copiar contenido'
+            }}</button
+          ><button (click)="share()"><app-pop-icon name="share" [size]="16" />Compartir</button>
+        </div>
+      </section>
+    } @else {
+      <section class="qs-empty">
+        <span><app-pop-icon name="qr" [size]="49" /></span>
+        <h2>Tu próxima conexión, aquí.</h2>
+        <p>
+          Completa el contenido y genera tu código.<br />La vista previa aparecerá en este lugar.
+        </p>
+      </section>
+    }
+    <p class="qs-foot">
+      <app-pop-icon name="eye" [size]="13" />Revisa el contenido antes de compartirlo.
+    </p>
+  </main>
+</div>

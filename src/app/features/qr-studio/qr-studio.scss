@@ -1,0 +1,231 @@
+@use '../../core/ui/editorial-flow' as flow;
+@include flow.base();
+.qs {
+  padding-bottom: 25px;
+  background: var(--cream);
+}
+.qs-body {
+  padding: 16px 21px;
+}
+.qs-label {
+  font-size: 10px;
+  color: #a58a6a;
+}
+.qs-body > .ed-kicker {
+  font-size: 8px;
+}
+.qs-body > .ed-heading {
+  font-size: 32px;
+  margin-top: 13px;
+}
+.qs-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 25px 0 15px;
+  background: #efe3cf;
+  border-radius: 14px;
+  padding: 5px;
+}
+.qs-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 5px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #967c5a;
+}
+.qs-tabs .is-on {
+  background: var(--paper-warm);
+  color: #cd652a;
+  box-shadow: 0 2px 7px #5f411315;
+}
+.qs-form {
+  padding: 18px 16px;
+  background: var(--paper-warm);
+  border: 1px solid #eadbc1;
+  border-radius: 19px;
+}
+.qs-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.qs-form input,
+.qs-form select,
+.qs-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e2d3bb;
+  border-radius: 11px;
+  background: #f8efdf;
+  padding: 12px;
+  font: 12px var(--font-body);
+  color: #765d42;
+}
+.qs-form textarea {
+  resize: vertical;
+}
+.qs-form .ed-primary {
+  font-size: 13px;
+  min-height: 49px;
+}
+.qs-hint {
+  display: flex;
+  gap: 6px;
+  color: #a78d6b;
+  font-size: 9px;
+  line-height: 1.6;
+  margin: -5px 0 20px;
+}
+.qs-demo-note {
+  background: #f7e9cf;
+  font-size: 11px;
+  color: #987340;
+  padding: 12px;
+  line-height: 1.6;
+  border-radius: 10px;
+}
+.qs-error {
+  background: var(--glow);
+  border: 1px solid #edc29f;
+  color: #ac602e;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.qs-empty {
+  border: 1px dashed #d9c3a1;
+  border-radius: 18px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 30px 18px;
+  margin-top: 20px;
+  background: #faf0dd;
+}
+.qs-empty > span {
+  color: #c7a575;
+  padding: 13px;
+  border-radius: 18px;
+  background: #f0e0c4;
+  transform: rotate(-5deg);
+}
+.qs-empty h2 {
+  font: 700 22px var(--font-editorial);
+  color: #92714a;
+  margin: 20px 0 8px;
+}
+.qs-empty p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #ae9776;
+  margin: 0;
+}
+.qs-result {
+  display: grid;
+  justify-items: center;
+  padding: 24px 18px;
+  background: var(--paper-warm);
+  border: 1px solid #e6d4b7;
+  border-radius: 21px;
+  margin-top: 22px;
+}
+.qs-ready {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 30px;
+  background: #e7edda;
+  padding: 6px 10px;
+  font-size: 10px;
+  color: #7e945a;
+}
+.qs-result h2 {
+  font: 700 25px var(--font-editorial);
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  margin: 15px 0 18px;
+}
+.qs-code {
+  width: 220px;
+  height: 220px;
+  padding: 17px;
+  background: var(--paper);
+  border: 1px solid var(--gentle);
+  border-radius: 15px;
+  box-shadow: 0 7px 20px #5233130a;
+}
+.qs-code popspace-qr {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.qs-scan {
+  font-size: 24px;
+  color: #d28648;
+  margin: 12px 0 17px;
+}
+.qs-content {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  width: 100%;
+  color: #b09a7c;
+}
+.qs-content textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  border: 1px dashed #dfceb4;
+  border-radius: 9px;
+  background: var(--cream);
+  color: #987b56;
+  font: 10px/1.7 var(--font-mono);
+  padding: 8px;
+  margin-top: 7px;
+  word-break: break-all;
+}
+.qs-downloads {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 17px;
+}
+.qs-downloads button {
+  font-size: 10px;
+  min-height: 45px;
+  padding: 9px 7px;
+  gap: 5px;
+  border-radius: 11px;
+}
+.qs-sharing {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  gap: 9px;
+  margin-top: 10px;
+}
+.qs-sharing button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 10px;
+  color: #ab8153;
+}
+.qs-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 9px;
+  color: #b19b7c;
+  margin-top: 22px;
+}

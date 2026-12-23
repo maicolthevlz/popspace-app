@@ -1,0 +1,544 @@
+/* LIVE EXPERIENCE — nov-2026 reference reconstruction.
+   Cream header, photographic hero with the giant counter, orange alert,
+   group check-in and quick actions. Mobile-first; widens on tablet/desktop. */
+
+.lx {
+  min-height: 100%;
+  background: var(--cream);
+  padding-bottom: 28px;
+  animation: fadeIn var(--t-screen) var(--ease-out) both;
+}
+
+/* ── cabecera ─────────────────────────────────────────────────────── */
+.lx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 4px;
+}
+.lx-round {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--t-press) var(--spring);
+
+  &:active {
+    transform: scale(0.92);
+  }
+}
+.lx-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lx-pile {
+  display: flex;
+  align-items: center;
+  padding: 3px 10px 3px 3px;
+  background: var(--paper);
+  border-radius: var(--r-pill);
+  box-shadow: var(--elev-1);
+}
+.lx-pile-face {
+  width: 28px;
+  height: 28px;
+  margin-right: -9px;
+}
+.lx-pile-n {
+  margin-left: 15px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* ── identidad del espacio ────────────────────────────────────────── */
+.lx-id {
+  padding: 6px 18px 14px;
+}
+.lx-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 25px;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ink);
+  margin: 0;
+}
+.lx-sub {
+  margin: 5px 0 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* ── hero fotográfico + contador gigante ──────────────────────────── */
+.lx-hero {
+  position: relative;
+  margin: 0 14px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--elev-2);
+}
+.lx-hero-photo {
+  display: block;
+  width: 100%;
+}
+/* Velo: el texto blanco tiene que leerse sobre cualquier foto. */
+.lx-hero-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(23, 21, 18, 0.38) 0%,
+    rgba(23, 21, 18, 0.12) 32%,
+    rgba(23, 21, 18, 0.58) 78%,
+    rgba(23, 21, 18, 0.76) 100%
+  );
+}
+.lx-hero-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 16px 26px;
+  color: #fff;
+}
+.lx-livetag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.92);
+}
+.lx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 0 rgba(255, 74, 23, 0.6);
+  animation: breathe 1.8s ease-in-out infinite;
+}
+.lx-place {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+.lx-count {
+  font-family: var(--font-display);
+  font-weight: 800;
+  /* El número ES el titular de esta pantalla. */
+  font-size: clamp(44px, 15vw, 62px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0 2px;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.4);
+}
+.lx-for {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ── cuerpo ───────────────────────────────────────────────────────── */
+.lx-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+/* Aviso naranja */
+.lx-alert {
+  background: var(--danger);
+  color: #fff;
+  border-radius: var(--r-md);
+  padding: 13px 15px;
+  box-shadow: var(--elev-2);
+}
+.lx-alert-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lx-alert-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+}
+.lx-alert-when {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.82);
+  flex: none;
+}
+.lx-alert-body {
+  margin: 5px 0 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.96);
+}
+.lx-alert-ack {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 38px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.12em;
+  transition: background var(--t-press) ease;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* Tarjetas blancas */
+.lx-card {
+  background: var(--paper);
+  border-radius: var(--r-md);
+  padding: 14px 15px;
+  box-shadow: var(--elev-1);
+}
+.lx-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lx-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+
+  &--solo {
+    margin: 0 0 11px;
+  }
+}
+.lx-tick {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--yes);
+  color: #fff;
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.lx-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  flex: none;
+
+  &:active {
+    color: var(--orange-text);
+  }
+}
+@media (hover: hover) {
+  .lx-more:hover {
+    color: var(--orange-text);
+  }
+}
+.lx-card-value {
+  margin: 7px 0 11px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* Fila de caras con su palomita */
+.lx-faces {
+  display: flex;
+  align-items: center;
+}
+.lx-face-wrap {
+  position: relative;
+  margin-right: -8px;
+}
+.lx-face {
+  width: 38px;
+  height: 38px;
+}
+.lx-face-tick {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--yes);
+  color: #fff;
+  border: 2px solid var(--paper);
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lx-face-rest {
+  margin-left: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--gentle);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* Acciones rápidas */
+.lx-quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+.lx-quick-btn {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 13px 6px;
+  min-height: 80px;
+  border-radius: var(--r-sm);
+  background: var(--cream);
+  transition:
+    transform var(--t-press) var(--spring),
+    background var(--t-press) ease;
+
+  &:active {
+    transform: scale(0.96);
+    background: var(--glow);
+  }
+}
+/* Iconos de línea en blanco sobre el disco naranja, como la referencia.
+   SVG en línea: nada de emoji de color, que ensucia el disco. */
+.lx-quick-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--danger);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 19px 19px;
+}
+.lx-ic--pin {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E");
+}
+.lx-ic--cam {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5h3.2l1.6-2.2h8.4l1.6 2.2H21v10H3Z'/%3E%3Ccircle cx='12' cy='13.2' r='3.4'/%3E%3C/svg%3E");
+}
+.lx-ic--chat {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 11.3c0 3.8-3.8 6.9-8.5 6.9a10 10 0 0 1-2.6-.33L4.5 20l1.2-3.4A6.6 6.6 0 0 1 3.5 11.3c0-3.8 3.8-6.9 8.5-6.9s8.5 3.1 8.5 6.9Z'/%3E%3C/svg%3E");
+}
+.lx-quick-label {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--fs-micro);
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* Marca honesta del modo demostración */
+.lx-demo {
+  margin: 2px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.12em;
+  line-height: 1.7;
+  color: rgb(var(--ink-rgb) / .38);
+}
+
+/* ── responsive: el póster es móvil, pero esto vive en navegador ──── */
+@media (min-width: 600px) {
+  .lx-body {
+    max-width: 560px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .lx-hero {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .lx-id,
+  .lx-head {
+    max-width: 560px;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .lx-body,
+  .lx-hero,
+  .lx-id,
+  .lx-head {
+    max-width: 680px;
+  }
+  .lx-count {
+    font-size: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx {
+    animation: none;
+  }
+  .lx-dot {
+    animation: none;
+  }
+}
+
+.lx-hero {
+  margin: 0;
+  border-radius: 0;
+  position: relative;
+}
+.lx-head {
+  position: absolute;
+  top: 15px;
+  left: 14px;
+  right: 14px;
+  z-index: 3;
+  padding: 0;
+  background: none;
+}
+.lx-id {
+  position: absolute;
+  top: 78px;
+  left: 20px;
+  right: 20px;
+  z-index: 2;
+  padding: 0;
+}
+.lx-title {
+  font: 700 23px var(--font-editorial);
+  color: #211c14;
+}
+.lx-sub {
+  color: #39352c;
+  font-size: 12px;
+}
+.lx-hero-text {
+  bottom: 90px;
+}
+.lx-hero-veil {
+  background: linear-gradient(180deg, #fff0 20%, #0003 45%, #0008 100%);
+}
+.lx-body {
+  margin-top: -65px;
+  position: relative;
+  z-index: 2;
+}
+.lx-alert {
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ff6018, #ff4913);
+  box-shadow: 0 5px 20px #ff631322;
+}
+.lx-card {
+  border: 1px solid var(--line-warm);
+  background: var(--paper-warm);
+  border-radius: 20px;
+}
+.lx-count {
+  font-size: clamp(48px, 14vw, 68px);
+  font-weight: 800;
+}
+.lx-livetag {
+  font-size: 14px;
+}
+.lx-place {
+  font-size: 22px;
+  font-weight: 700;
+}
+.lx-poll-door {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+  width: 100%;
+}
+.lx-poll-door > b {
+  font: 700 17px var(--font-editorial);
+}
+.lx-poll-door > span:last-child {
+  color: var(--orange-text);
+  font-size: 12px;
+}
+
+.lx-face-wrap {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.lx-face {
+  display: block;
+}
+
+.lx-location iframe {
+  border: 0;
+  width: 100%;
+  height: 210px;
+  border-radius: 14px;
+}
+.lx-location h2 {
+  margin: 0;
+}
+.lx-location small {
+  font-size: var(--fs-micro);
+  color: #7f7365;
+}
+.lx-location-people {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+.lx-location-people button {
+  padding: 8px 12px;
+  border: 1px solid #ded3be;
+  border-radius: 30px;
+  font-size: var(--fs-micro);
+}
+.lx-location-people button.is-selected {
+  background: var(--danger);
+  color: white;
+  border-color: var(--danger);
+}

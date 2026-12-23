@@ -1,0 +1,153 @@
+<app-studio-tools />
+<div class="lx">
+  <!-- ══ CABECERA sobre crema: volver · facepile · menú ══ -->
+  <!-- ══ HERO fotográfico con el contador gigante ══ -->
+  <section class="lx-hero">
+    <header class="lx-head">
+      <button class="lx-round" aria-label="Volver" (click)="closeLive()">
+        <app-pop-icon name="arrowLeft" [size]="19" />
+      </button>
+      <div class="lx-head-right">
+        <div class="lx-pile">
+          @for (p of pile(); track p.name) {
+            <app-photo
+              class="lx-pile-face"
+              frame="avatar"
+              ratio="1"
+              [src]="p.photo"
+              [alt]="p.name"
+            />
+          }
+          <span class="lx-pile-n">{{ peopleTotal() }}</span>
+        </div>
+        <button class="lx-round" aria-label="Más opciones" (click)="people()">
+          <app-pop-icon name="more" [size]="19" />
+        </button>
+      </div>
+    </header>
+
+    <div class="lx-id">
+      <h1 class="lx-title">{{ state.name() }} {{ api.connected() ? state.emoji() : '🌴' }}</h1>
+      <p class="lx-sub">{{ subtitle() }}</p>
+    </div>
+
+    <app-photo
+      class="lx-hero-photo"
+      frame="bleed"
+      ratio="2 / 3"
+      [src]="heroPhoto"
+      alt="El grupo frente al Peñol"
+    />
+    <div class="lx-hero-veil"></div>
+    <div class="lx-hero-text">
+      <span class="lx-livetag"><i class="lx-dot"></i>{{ liveLabel() }}</span>
+      <span class="lx-place">{{ placeLabel() }}</span>
+      <span class="lx-count">{{ countdown() }}</span>
+      <span class="lx-for">{{ countLabel() }}</span>
+    </div>
+  </section>
+
+  <div class="lx-body">
+    <!-- ══ AVISO (anuncio real del servidor cuando hay espacio conectado) ══ -->
+    @if (alert(); as a) {
+      <article class="lx-alert">
+        <header class="lx-alert-top">
+          <span class="lx-alert-title">
+            <app-pop-icon name="megaphone" [size]="15" /> {{ a.title }}
+          </span>
+          <span class="lx-alert-when">{{ a.when }}</span>
+        </header>
+        <p class="lx-alert-body">{{ a.body }}</p>
+        @if (a.canAck) {
+          <button class="lx-alert-ack" (click)="ack()">
+            {{ a.acked ? 'LEÍDO' : 'CONFIRMAR LECTURA' }}
+          </button>
+        }
+      </article>
+    }
+
+    <!-- ══ CHECK-IN DEL GRUPO (hechos del servidor) ══ -->
+    <article class="lx-card">
+      <header class="lx-card-top">
+        <span class="lx-card-title">
+          <i class="lx-tick"><app-pop-icon name="check" [size]="11" [stroke]="2.8" /></i> Check-in
+          del grupo
+        </span>
+        <button class="lx-more" (click)="people()">
+          Ver todos <app-pop-icon name="chev" [size]="13" />
+        </button>
+      </header>
+      <p class="lx-card-value">{{ checkin().done }} de {{ checkin().total }} listos</p>
+      <div class="lx-faces">
+        @for (p of checkinFaces(); track p.name) {
+          <span class="lx-face-wrap">
+            <app-photo class="lx-face" frame="avatar" ratio="1" [src]="p.photo" [alt]="p.name" />
+            @if (p.done) {
+              <i class="lx-face-tick"><app-pop-icon name="check" [size]="9" [stroke]="3.2" /></i>
+            }
+          </span>
+        }
+        @if (checkinRest() > 0) {
+          <span class="lx-face-rest">+{{ checkinRest() }}</span>
+        }
+      </div>
+    </article>
+
+    <!-- ══ ACCIONES RÁPIDAS ══ -->
+    <article class="lx-card">
+      <h2 class="lx-card-title lx-card-title--solo">Acciones rápidas</h2>
+      <div class="lx-quick">
+        <button
+          class="lx-quick-btn"
+          (click)="here()"
+          title="Registrar llegada y compartir mi ubicación con el grupo"
+        >
+          <span class="lx-quick-icon lx-ic--pin"></span>
+          <span class="lx-quick-label">Estoy aquí</span>
+        </button>
+        <button class="lx-quick-btn" (click)="shoot()">
+          <span class="lx-quick-icon lx-ic--cam"></span>
+          <span class="lx-quick-label">Tomar foto</span>
+        </button>
+        <button class="lx-quick-btn" (click)="say()">
+          <span class="lx-quick-icon lx-ic--chat"></span>
+          <span class="lx-quick-label">Enviar mensaje</span>
+        </button>
+      </div>
+    </article>
+
+    @if (selectedLocation(); as location) {
+      <section class="lx-card lx-location">
+        <header class="lx-card-top">
+          <h2 class="lx-card-title"><app-pop-icon name="pin" [size]="19" />Nuestra ubicación</h2>
+          <small>Compartida por {{ location.name }}</small>
+        </header>
+        <iframe
+          [src]="locationUrl()"
+          title="Ubicación compartida del grupo"
+          loading="lazy"
+        ></iframe>
+        <div class="lx-location-people">
+          @for (person of locations(); track person.id) {
+            <button
+              [class.is-selected]="location.id === person.id"
+              (click)="mapMember.set(person.id)"
+            >
+              {{ person.name }}
+            </button>
+          }
+        </div>
+        <small>Actualización: {{ location.at.slice(11, 16) }} UTC</small
+        ><button class="experience-secondary" (click)="studio.clearLocation()">
+          Dejar de compartir mi ubicación
+        </button>
+      </section>
+    }
+    <button class="lx-card lx-poll-door" (click)="poll()">
+      <span class="lx-card-title"><app-pop-icon name="poll" [size]="20" />Poll en vivo</span
+      ><b>{{ studio.data().poll?.question || '¿Paramos a tomar algo al bajar?' }}</b
+      ><span>Decidir con el grupo →</span>
+    </button>
+    @if (!api.connected()) {}
+  </div>
+</div>

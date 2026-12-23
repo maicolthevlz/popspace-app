@@ -1,0 +1,64 @@
+<div class="join">
+  <header class="ed-top">
+    <button class="ed-round" aria-label="Volver" (click)="home()">
+      <app-pop-icon name="arrowLeft" [size]="19" /></button
+    ><span class="ed-brand">POP<span>SPACE</span></span
+    ><span></span>
+  </header>
+  <main class="jn-body">
+    <span class="jn-art"
+      ><app-pop-icon name="users" [size]="47" /><i><app-pop-icon name="heart" [size]="20" /></i
+    ></span>
+    <div class="ed-kicker">Lo bueno se vive en compañía</div>
+    <h1 class="ed-heading">Tu gente<br />te está esperando.</h1>
+    <p class="ed-description">
+      {{
+        title()
+          ? 'Te invitaron a ' + title() + '.'
+          : 'Abre la puerta al próximo plan con tu nombre y una invitación.'
+      }}
+    </p>
+    <form class="jn-paper" (ngSubmit)="join()">
+      @if (!mode.demo()) {
+        <label for="join-code"
+          >Enlace o código del espacio<input
+            id="join-code"
+            name="code"
+            [(ngModel)]="codeInput"
+            placeholder="Pega tu invitación o escribe el código"
+            autocomplete="off"
+            maxlength="2048"
+        /></label>
+      }
+      <label for="join-name"
+        >¿Cómo quieres aparecer?<input
+          id="join-name"
+          name="alias"
+          [(ngModel)]="alias"
+          placeholder="¿Quién eres?"
+          maxlength="40"
+          autocomplete="nickname"
+      /></label>
+      <p class="jn-hint">
+        <app-pop-icon name="lock" [size]="13" />Tu nombre será visible para las personas del grupo.
+      </p>
+      @if (error()) {
+        <p class="join-error" role="alert">{{ error() }}</p>
+      }
+      <button class="join-btn ed-primary" [disabled]="busy()" type="submit">
+        {{ busy() ? 'Entrando…' : 'Entrar al Popspace' }}<app-pop-icon name="arrow" [size]="18" />
+      </button>
+    </form>
+    @if (!mode.demo()) {
+      <a class="ed-link" routerLink="/escanear">
+        <app-pop-icon name="scan" [size]="17" />Escanear un código QR
+      </a>
+    }
+    <div class="jn-features">
+      <span><app-pop-icon name="calendar" [size]="19" />Un plan en común</span
+      ><span><app-pop-icon name="image" [size]="19" />Todas las miradas</span
+      ><span><app-pop-icon name="users" [size]="19" />Tu gente, aquí</span>
+    </div>
+    <p class="hand-note jn-foot">El mismo plan. Mejores personas. ♡</p>
+  </main>
+</div>

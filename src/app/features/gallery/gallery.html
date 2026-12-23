@@ -1,0 +1,259 @@
+<div class="gl">
+  <header class="gl-top">
+    <button class="gl-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="chevLeft" [size]="20" />
+    </button>
+    <h1 class="gl-head">Galería colectiva</h1>
+    @if (api.connected()) {
+      <!-- RC 1.0: in a real space the photos sheet only points back here, so no button. -->
+      <span class="gl-round" aria-hidden="true" style="visibility: hidden"></span>
+    } @else {
+      <button class="gl-round" aria-label="Más opciones" (click)="ui.openSheet('photos')">
+        <app-pop-icon name="more" [size]="19" />
+      </button>
+    }
+  </header>
+
+  <!-- ══ CONTRIBUYENTES + SUBIR ══ -->
+  <div class="gl-people">
+    <span class="gl-faces">
+      @for (p of people(); track p) {
+        <app-photo class="gl-face" frame="avatar" ratio="1" [src]="avatar(p)" [alt]="p" />
+      }
+      @if (rest() > 0) {
+        <span class="gl-face-rest">+{{ rest() }}</span>
+      }
+    </span>
+
+    <label class="gl-upload" [class.is-busy]="busy()">
+      <app-pop-icon class="gl-upload-ic" [name]="busy() ? 'hourglass' : 'share'" [size]="15" />
+      <span class="gl-upload-label">{{ busy() ? 'Subiendo…' : 'Subir fotos' }}</span>
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        multiple
+        (change)="upload($event)"
+      />
+    </label>
+  </div>
+  <p class="gl-people-line">{{ peopleLine() }}</p>
+
+  <!-- ══ ÁLBUMES (pestaña) ══ -->
+  @if (tab() === 'albumes') {
+    <div class="gl-album-list">
+      @for (a of albumRows(); track a.name) {
+        <button class="gl-album-row" (click)="openAlbum(a.name)">
+          <app-photo
+            class="gl-album-row-cover"
+            frame="card"
+            ratio="1"
+            [src]="a.cover"
+            [alt]="a.name"
+          />
+          <span class="gl-album-row-text">
+            <span class="gl-album-row-name">{{ a.name }}</span>
+            <span class="gl-album-row-count"
+              >{{ a.tiles.length }} en este álbum · {{ a.count }} en total</span
+            >
+          </span>
+          <app-pop-icon class="gl-album-row-chev" name="chev" [size]="17" />
+        </button>
+      }
+    </div>
+  }
+
+  <!-- ══ FAVORITOS (pestaña) ══ -->
+  @if (tab() === 'favoritos') {
+    @if (favourites().length) {
+      <div class="gl-grid gl-grid--flat">
+        @for (s of favourites(); track s.src + $index) {
+          <button class="gl-tile" [attr.aria-label]="'Abrir foto de ' + (s.caption || s.author)" (click)="openFavourite(s)">
+            <app-photo
+              class="gl-tile-photo"
+              frame="card"
+              ratio="1"
+              [src]="s.src" [position]="s.span === 'tall' ? '82% center' : '50% center'"
+              [alt]="s.caption"
+            />
+            <span class="gl-like is-on"
+              ><app-pop-icon name="heart" [size]="13" [solid]="true"
+            /></span>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="gl-blank">
+        <span class="gl-blank-ic"><app-pop-icon name="heart" [size]="26" /></span>
+        <h2 class="gl-blank-title">Todavía no has marcado ninguna</h2>
+        <p class="gl-blank-sub">
+          Toca el corazón de una foto en la galería o en el visor y aparecerá aquí. Tus fotos
+          favoritas, siempre a mano dentro del espacio.
+        </p>
+        <button class="gl-blank-btn" (click)="pickTab('galeria')">Ir a la galería</button>
+      </div>
+    }
+  }
+
+  @if (tab() === 'galeria') {
+    <!-- ══ FILTROS ══ -->
+    <nav class="gl-chips">
+      @for (f of filters(); track f) {
+        <button class="gl-chip" [class.is-on]="filter() === f" (click)="filter.set(f)">
+          {{ f }}
+        </button>
+      }
+    </nav>
+
+    <!-- ══ ÁLBUMES ══ -->
+    <div class="gl-albums">
+      @for (a of albums(); track a.name) {
+        <button class="gl-album" [class.is-on]="album() === a.name" (click)="openAlbum(a.name)">
+          <app-photo class="gl-album-cover" frame="card" ratio="1" [src]="a.cover" [alt]="a.name" />
+          <span class="gl-album-name">{{ a.name }}</span>
+          <span class="gl-album-count">{{ a.count }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- ══ MOSAICO ══ -->
+    <div class="gl-grid">
+      @for (s of shots(); track s.src + $index; let i = $index) {
+        <button class="gl-tile" [class]="'gl-tile--' + s.span" (click)="open(i)">
+          <app-photo
+            class="gl-tile-photo"
+            frame="card"
+            [ratio]="s.span === 'tall' ? '3 / 4' : '1'"
+            [src]="s.src" [position]="s.span === 'tall' ? '82% center' : '50% center'"
+            [alt]="s.caption"
+          />
+          @if (s.span === 'tall') {
+            <span class="gl-tile-scrim"></span>
+            <span class="gl-tile-cap">
+              <span class="gl-tile-title">{{ s.caption || s.author }}</span>
+              <span class="gl-tile-sub">
+                <app-pop-icon name="camera" [size]="12" /> {{ s.albumCount }} fotos
+              </span>
+            </span>
+          }
+          <span class="gl-like" [class.is-on]="isLiked(i)">
+            <app-pop-icon name="heart" [size]="12" [solid]="isLiked(i)" /> {{ likeCount(s, i) }}
+          </span>
+        </button>
+      }
+    </div>
+
+    @if (api.connected() && !shots().length) {
+      <p class="experience-empty">
+        La historia empieza con tu primera foto. Súbela y compártela con el grupo.
+      </p>
+    }
+    <!-- ══ MOMENTOS DESTACADOS ══ -->
+    <section class="gl-high">
+      <header class="gl-high-top">
+        <h2 class="gl-high-head">
+          <app-pop-icon class="gl-star" name="star" [size]="16" [solid]="true" /> Momentos
+          destacados
+        </h2>
+        <button class="gl-high-more" (click)="moments()">
+          Ver todos <app-pop-icon name="chev" [size]="13" />
+        </button>
+      </header>
+      <div class="gl-high-row">
+        @for (h of highlights(); track h.name) {
+          <button class="gl-high-item" (click)="openAlbum(h.name)">
+            <app-photo
+              class="gl-high-photo"
+              frame="card"
+              ratio="1"
+              [src]="h.cover"
+              [alt]="h.name"
+            />
+            <span class="gl-high-name">{{ h.name }}</span>
+            <span class="gl-high-count">{{ h.count }} fotos</span>
+          </button>
+        }
+      </div>
+    </section>
+
+  }
+
+  <!-- ══ NAVEGACIÓN INFERIOR ══ -->
+  <nav class="gl-nav">
+    <button class="gl-nav-btn" [class.is-on]="tab() === 'galeria'" (click)="pickTab('galeria')">
+      <app-pop-icon name="image" [size]="20" /><span>Galería</span>
+    </button>
+    <button class="gl-nav-btn" [class.is-on]="tab() === 'albumes'" (click)="pickTab('albumes')">
+      <app-pop-icon name="albums" [size]="20" /><span>Álbumes</span>
+    </button>
+    <button class="gl-nav-btn" (click)="pickTab('mapa')">
+      <app-pop-icon name="map" [size]="20" /><span>Mapa</span>
+    </button>
+    <button class="gl-nav-btn" [class.is-on]="tab() === 'favoritos'" (click)="pickTab('favoritos')">
+      <app-pop-icon name="heart" [size]="20" [solid]="tab() === 'favoritos'" /><span
+        >Favoritos</span
+      >
+    </button>
+  </nav>
+</div>
+
+<!-- ══ VISOR INMERSIVO ══ -->
+@if (current(); as c) {
+  <div class="vw" role="dialog" aria-modal="true" aria-label="Visor de fotos">
+    <header class="vw-top">
+      <button class="vw-x" aria-label="Cerrar" (click)="close()">
+        <app-pop-icon name="close" [size]="19" />
+      </button>
+      <span class="vw-count">{{ (viewer() ?? 0) + 1 }} / {{ shots().length }}</span>
+      <span class="vw-top-right">
+        <button
+          class="vw-ic"
+          [class.is-on]="isLiked(viewer() ?? 0)"
+          aria-label="Me gusta"
+          (click)="toggleLike(viewer() ?? 0)"
+        >
+          <app-pop-icon name="heart" [size]="19" [solid]="isLiked(viewer() ?? 0)" />
+        </button>
+        <button class="vw-ic" aria-label="Más" (click)="downloadCurrent()">
+          <app-pop-icon name="more" [size]="19" />
+        </button>
+      </span>
+    </header>
+
+    <div class="vw-stage">
+      <button class="vw-arrow vw-arrow--l" aria-label="Anterior" (click)="prev()">
+        <app-pop-icon name="chevLeft" [size]="20" />
+      </button>
+      <app-photo class="vw-photo" frame="card" ratio="4 / 3" [src]="c.src" [alt]="c.caption" />
+      <button class="vw-arrow vw-arrow--r" aria-label="Siguiente" (click)="next()">
+        <app-pop-icon name="chev" [size]="20" />
+      </button>
+    </div>
+
+    <div class="vw-strip">
+      @for (s of shots(); track s.src + $index; let i = $index) {
+        <button class="vw-thumb" [class.is-on]="viewer() === i" [attr.aria-label]="'Foto ' + (i + 1)" [attr.aria-current]="viewer() === i" (click)="open(i)">
+          <app-photo frame="card" ratio="1" [src]="s.src" [position]="s.span === 'tall' ? '82% center' : '50% center'" [alt]="s.caption" />
+        </button>
+      }
+    </div>
+
+    <footer class="vw-foot">
+      <app-photo
+        class="vw-author-face"
+        frame="avatar"
+        ratio="1"
+        [src]="avatar(c.author)"
+        [alt]="c.author"
+      />
+      <span class="vw-author">
+        <span class="vw-author-name">{{ c.author }}</span>
+        <span class="vw-author-meta">{{ c.when }} · {{ c.place }}</span>
+      </span>
+      <button class="vw-ic" aria-label="Guardar" (click)="downloadCurrent()">
+        <app-pop-icon name="flag" [size]="18" />
+      </button>
+    </footer>
+    <p class="vw-caption">{{ c.caption }}</p>
+  </div>
+}

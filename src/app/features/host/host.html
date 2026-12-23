@@ -1,0 +1,211 @@
+<div class="hc">
+
+  <app-cover
+    [photo]="cover"
+    [title]="state.name()"
+    [emoji]="state.emoji()"
+    [subtitle]="subtitle()"
+    [showShare]="true"
+    [short]="true"
+    [showId]="false"
+    (back)="back()"
+    (share)="share()"
+    (menu)="ui.openSheet('people')"
+  />
+
+  <!-- Retrato del anfitrión montado sobre la portada, con su corona -->
+  <div class="hc-avatar-wrap">
+    <app-photo class="hc-avatar" frame="avatar" ratio="1" [src]="hostPhoto()" alt="Anfitrión" />
+    <span class="hc-crown"><app-pop-icon name="crown" [size]="13" /></span>
+  </div>
+
+  <div class="hc-body">
+
+    <div class="hc-id">
+      <h1 class="hc-name">{{ state.name() }} {{ state.emoji() }}</h1>
+      <p class="hc-sub">{{ subtitle() }}</p>
+    </div>
+
+    @if (amHost()) {
+      <span class="hc-mode"><app-pop-icon name="crown" [size]="13" /> Modo anfitrión</span>
+    } @else {
+      <span class="hc-mode hc-mode--guest">Estás como invitado</span>
+    }
+
+    <!-- ══ PARTICIPANTES ══ -->
+    <button class="hc-card hc-people" (click)="goParticipants()">
+      <span class="hc-card-head">
+        <span class="hc-card-title"><app-pop-icon name="users" [size]="16" /> Participantes</span>
+        <app-pop-icon class="hc-chev" name="chev" [size]="16" />
+      </span>
+      <span class="hc-card-sub">{{ peopleLine() }}</span>
+      <span class="hc-faces">
+        @for (f of faces(); track f.name) {
+          <app-photo class="hc-face" frame="avatar" ratio="1" [src]="f.photo" [alt]="f.name" />
+        }
+        @if (rest() > 0) { <span class="hc-face-rest">+{{ rest() }}</span> }
+      </span>
+    </button>
+
+    <!-- ══ INTERRUPTORES DE ACCESO (estado real del servidor) ══ -->
+    <div class="hc-card">
+      <button
+        class="hc-switch"
+        role="switch"
+        [attr.aria-checked]="linkJoin()"
+        [disabled]="saving()"
+        (click)="toggleLinkJoin()"
+      >
+        <span class="hc-switch-text">
+          <span class="hc-switch-title">Entrar con el código</span>
+          <span class="hc-switch-sub">{{
+            linkJoin()
+              ? 'Basta el enlace o el código del espacio'
+              : 'Solo entra quien tenga su propia invitación'
+          }}</span>
+        </span>
+        <span class="hc-toggle" [class.is-on]="linkJoin()"><i></i></span>
+      </button>
+      <div class="hc-div"></div>
+      <button
+        class="hc-switch"
+        role="switch"
+        [attr.aria-checked]="surprise()"
+        [disabled]="saving()"
+        (click)="toggleSurprise()"
+      >
+        <span class="hc-switch-text">
+          <span class="hc-switch-title">Fotos sorpresa</span>
+          <span class="hc-switch-sub">Cada quien ve sus fotos; el álbum se revela al cerrar</span>
+        </span>
+        <span class="hc-toggle" [class.is-on]="surprise()"><i></i></span>
+      </button>
+      <div class="hc-div"></div>
+      <button class="hc-switch" (click)="openEditor()">
+        <span class="hc-switch-text">
+          <span class="hc-switch-title">Datos del plan</span>
+          <span class="hc-switch-sub">Nombre, descripción y fechas</span>
+        </span>
+        <app-pop-icon class="hc-chev" name="chev" [size]="15" />
+      </button>
+    </div>
+
+    <!-- ══ CUADRÍCULA DE CONTROLES ══ -->
+    <div class="hc-grid">
+      <button class="hc-tile" (click)="goInvite()">
+        <span class="hc-tile-icon"><app-pop-icon name="users" [size]="19" /></span>
+        <span class="hc-tile-title">Invitar personas</span>
+        <span class="hc-tile-sub">Comparte el enlace o código QR</span>
+        <app-pop-icon class="hc-chev hc-chev--tile" name="chev" [size]="15" />
+      </button>
+
+      <button class="hc-tile" (click)="goClosing()">
+        <span class="hc-tile-icon"><app-pop-icon name="clock" [size]="19" /></span>
+        <span class="hc-tile-title">Duración del espacio</span>
+        <span class="hc-tile-sub">Desaparece en</span>
+        <span class="hc-tile-strong">{{ expiresIn() }}</span>
+        <app-pop-icon class="hc-chev hc-chev--tile" name="chev" [size]="15" />
+      </button>
+
+      <button class="hc-tile" (click)="announce()">
+        <span class="hc-tile-icon"><app-pop-icon name="megaphone" [size]="19" /></span>
+        <span class="hc-tile-title">Anuncios</span>
+        <span class="hc-tile-sub">Comparte info importante con todos</span>
+        <app-pop-icon class="hc-chev hc-chev--tile" name="chev" [size]="15" />
+      </button>
+
+      <div class="hc-tile hc-tile--controls">
+        <span class="hc-tile-icon"><app-pop-icon name="sliders" [size]="19" /></span>
+        <span class="hc-tile-title">Controles del espacio</span>
+        <button class="hc-mini" (click)="toggleFreeze()">
+          <span class="hc-mini-text">
+            <span class="hc-mini-title"><app-pop-icon name="snow" [size]="13" /> Congelar espacio</span>
+            <span class="hc-mini-sub">Nadie puede publicar temporalmente</span>
+          </span>
+          <span class="hc-toggle hc-toggle--sm"><i></i></span>
+        </button>
+        <button class="hc-mini hc-mini--danger" (click)="goClosing()">
+          <span class="hc-mini-text">
+            <span class="hc-mini-title"><app-pop-icon name="close" [size]="13" /> Cerrar espacio</span>
+            <span class="hc-mini-sub">Finaliza antes de tiempo</span>
+          </span>
+          <app-pop-icon class="hc-chev" name="chev" [size]="15" />
+        </button>
+      </div>
+    </div>
+
+    @if (!api.connected()) {
+      <p class="hc-demo">Contenido de demostración · entra con un código para gestionar tu espacio real</p>
+    }
+  </div>
+</div>
+
+<!-- ══ NUEVO ANUNCIO (modal del póster) ══ -->
+@if (composerOpen()) {
+  <div class="hc-modal" role="dialog" aria-modal="true" aria-label="Nuevo anuncio">
+    <button class="hc-modal-scrim" aria-label="Cerrar" (click)="closeComposer()"></button>
+    <div class="hc-sheet">
+      <header class="hc-sheet-top">
+        <span class="hc-sheet-title"><app-pop-icon name="megaphone" [size]="17" /> Nuevo anuncio</span>
+        <button class="hc-sheet-x" aria-label="Cerrar" (click)="closeComposer()">
+          <app-pop-icon name="close" [size]="16" />
+        </button>
+      </header>
+
+      <textarea
+        class="hc-sheet-input"
+        rows="4"
+        maxlength="280"
+        placeholder="Punto de encuentro: muelle principal a las 9:00 AM. ¡No se lo pierdan!"
+        [ngModel]="message()"
+        (ngModelChange)="message.set($event)"
+        aria-label="Texto del anuncio"
+      ></textarea>
+
+      <p class="hc-sheet-reach">En vivo · llega a las {{ reach() }} personas del espacio</p>
+
+      <button class="hc-sheet-send" [disabled]="sending()" (click)="publish()">
+        {{ sending() ? 'Publicando…' : 'Publicar anuncio' }}
+      </button>
+    </div>
+  </div>
+}
+
+<!-- ══ DATOS DEL PLAN (PATCH /spaces/{code}) ══ -->
+@if (editorOpen()) {
+  <div class="hc-modal" role="dialog" aria-modal="true" aria-label="Datos del plan">
+    <button class="hc-modal-scrim" aria-label="Cerrar" (click)="closeEditor()"></button>
+    <form class="hc-sheet" (ngSubmit)="saveDetails()">
+      <header class="hc-sheet-top">
+        <span class="hc-sheet-title"><app-pop-icon name="note" [size]="17" /> Datos del plan</span>
+        <button type="button" class="hc-sheet-x" aria-label="Cerrar" (click)="closeEditor()">
+          <app-pop-icon name="close" [size]="16" />
+        </button>
+      </header>
+      <label class="hc-field" for="hc-title">Nombre
+        <input id="hc-title" name="title" class="hc-sheet-input" maxlength="80" required
+               [(ngModel)]="draft.title" />
+      </label>
+      <label class="hc-field" for="hc-about">Descripción
+        <textarea id="hc-about" name="about" class="hc-sheet-input" rows="3" maxlength="280"
+                  [(ngModel)]="draft.description"></textarea>
+      </label>
+      <div class="hc-dates">
+        <label class="hc-field" for="hc-start">Desde
+          <input id="hc-start" name="start" type="date" class="hc-sheet-input"
+                 [(ngModel)]="draft.starts_on" />
+        </label>
+        <label class="hc-field" for="hc-end">Hasta
+          <input id="hc-end" name="end" type="date" class="hc-sheet-input"
+                 [min]="draft.starts_on" [(ngModel)]="draft.ends_on" />
+        </label>
+      </div>
+      @if (editError()) {
+        <p class="hc-error" role="alert">{{ editError() }}</p>
+      }
+      <button class="hc-sheet-send" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+    </form>
+  </div>
+}

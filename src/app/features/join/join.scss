@@ -1,0 +1,114 @@
+@use '../../core/ui/editorial-flow' as flow;
+@include flow.base();
+.join {
+  background: var(--cream);
+  min-height: 100dvh;
+  padding-bottom: 25px;
+}
+.jn-body {
+  padding: 24px 23px;
+}
+.jn-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 91px;
+  height: 93px;
+  border-radius: 27px;
+  background: #f3dfc0;
+  color: #bf8b4f;
+  margin: 0 0 35px;
+  transform: rotate(-5deg);
+}
+.jn-art > i {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #ff681e;
+  color: white;
+  transform: rotate(15deg);
+  box-shadow: 0 4px 12px #a8682422;
+}
+.jn-body > .ed-kicker {
+  font-size: var(--fs-micro);
+}
+.jn-body > .ed-heading {
+  font-size: 37px;
+  margin-top: 14px;
+}
+.jn-paper {
+  background: var(--paper-warm);
+  border: 1px solid #e8d8bf;
+  border-radius: 21px;
+  padding: 20px 17px;
+  margin-top: 28px;
+}
+.jn-paper label {
+  display: grid;
+  gap: 9px;
+  font-size: var(--fs-micro);
+  font-weight: 650;
+  margin-bottom: 20px;
+}
+.jn-paper input {
+  width: 100%;
+  min-width: 0;
+  background: #f7ecda;
+  border: 1px solid #e6d5b9;
+  border-radius: 12px;
+  padding: 14px 12px;
+  font: 12px var(--font-body);
+  color: #755839;
+}
+.jn-paper input::placeholder {
+  font-size: var(--fs-micro);
+  color: #b19a79;
+}
+.jn-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-micro);
+  color: #ad9574;
+  line-height: 1.6;
+  margin: -5px 0 22px;
+}
+.jn-paper .ed-primary {
+  font-size: 14px;
+}
+.join-error {
+  background: var(--paper-tint);
+  border: 1px solid #edc6a0;
+  padding: 12px;
+  border-radius: 10px;
+  color: #aa6533;
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+}
+.jn-features {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  margin-top: 31px;
+}
+.jn-features > span {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  color: #a18b6e;
+  font-size: var(--fs-micro);
+}
+.jn-features app-pop-icon {
+  color: #c19b6a;
+}
+.jn-foot {
+  font-size: 25px;
+  text-align: center;
+  color: #c49a6c;
+  margin-top: 32px;
+}

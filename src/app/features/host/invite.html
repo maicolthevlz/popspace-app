@@ -1,0 +1,164 @@
+<div class="invitation-studio">
+  <header class="is-top">
+    <button aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="21" />
+    </button>
+    <h1>{{ preview() ? 'Tu invitación' : 'Crear invitación' }}</h1>
+    <button aria-label="Ver invitación" (click)="preview.set(!preview())">
+      <app-pop-icon name="more" [size]="22" />
+    </button>
+  </header>
+  @if (!preview()) {
+    <section class="is-cover">
+      <app-photo [src]="photo()" frame="card" ratio="16 / 9" alt="Portada de tu invitación" /><label
+        class="is-change"
+        ><app-pop-icon name="image" [size]="16" />Cambiar foto<input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+          (change)="cover($event)"
+      /></label>
+    </section>
+    <div class="is-form">
+      <label class="is-row"
+        ><span class="is-disc"><app-pop-icon name="flag" [size]="23" /></span
+        ><span
+          ><small>Título del plan</small
+          ><input
+            name="title"
+            aria-label="Título del plan"
+            [(ngModel)]="title"
+            maxlength="100" /></span
+        ><app-pop-icon name="chev" [size]="18"
+      /></label>
+      <label class="is-row"
+        ><span class="is-disc"><app-pop-icon name="calendar" [size]="23" /></span
+        ><span
+          ><small>Fecha</small
+          ><input
+            name="dates"
+            aria-label="Fecha del plan"
+            [(ngModel)]="dates"
+            maxlength="100" /></span
+        ><app-pop-icon name="chev" [size]="18"
+      /></label>
+      <label class="is-row"
+        ><span class="is-disc"><app-pop-icon name="users" [size]="23" /></span
+        ><span
+          ><small>Anfitrión</small
+          ><input name="host" aria-label="Anfitrión" [(ngModel)]="host" maxlength="100" /></span
+        ><app-pop-icon name="chev" [size]="18"
+      /></label>
+      <label class="is-message"
+        ><span><app-pop-icon name="mail" [size]="17" /> Mensaje <small>(opcional)</small></span
+        ><textarea
+          name="message"
+          aria-label="Mensaje de invitación"
+          [(ngModel)]="message"
+          maxlength="200"
+          rows="4"
+        ></textarea
+        ><small class="is-count">{{ message.length }}/200</small></label
+      >
+      <h2 class="is-preview-title">
+        <app-pop-icon name="star" [size]="15" />Vista previa de tu invitación
+      </h2>
+      <div class="is-themes">
+        @for (t of themes; track t) {
+          <button
+            [class.is-selected]="theme === t"
+            [attr.aria-label]="'Estilo ' + t"
+            [attr.aria-pressed]="theme === t"
+            (click)="theme = t"
+          >
+            <img [src]="photo()" alt="" loading="lazy" decoding="async" /><span
+              ><b>{{ title }}</b></span
+            ><small>{{ t }}</small>
+          </button>
+        }
+      </div>
+      <button
+        class="is-create"
+        [disabled]="busy() || (api.connected() && !api.isHost())"
+        (click)="create()"
+      >
+        {{ busy() ? 'Creando…' : 'Crear invitación' }}
+      </button>
+    </div>
+  } @else {
+    <article class="is-poster" [class]="'is-poster theme-' + theme">
+      <div class="is-logo"><b>POP</b><strong>SPACE</strong><span class="pop-rays"></span></div>
+      <div class="is-poster-photo">
+        <img [src]="photo()" alt="Portada de la invitación" decoding="async" />
+        <div class="is-poster-title">
+          <span>Viaje a</span>
+          <h2>{{ title.replace('Viaje a ', '') }}</h2>
+          <b>{{ dates }}</b>
+        </div>
+      </div>
+      <div class="is-values">
+        <span><app-pop-icon name="mountain" [size]="20" /><small>Aventura</small></span
+        ><span><app-pop-icon name="users" [size]="20" /><small>Buena compañía</small></span
+        ><span><app-pop-icon name="heart" [size]="20" /><small>Momentos reales</small></span>
+      </div>
+      <div class="is-organizer">
+        <app-photo [src]="face" frame="avatar" ratio="1" alt="Mariana" /><span
+          >Organiza<b>{{ host }}</b
+          ><i><app-pop-icon name="heart" [size]="14" /></i
+        ></span>
+      </div>
+      <div class="is-poster-foot">
+        <p>{{ message }}</p>
+        <div><popspace-qr [data]="joinUrl()" /><span>ESCANEA Y ÚNETE ↗</span></div>
+      </div>
+    </article>
+    <button class="is-create" (click)="shareOpen.set(true)">Compartir invitación</button
+    ><button class="experience-secondary" (click)="download()">
+      Descargar invitación como imagen ↓
+    </button>
+  }
+  @if (api.connected() && api.isHost() && api.invites().length) {
+    <section class="is-links">
+      <h2>Enlaces activos</h2>
+      @for (link of api.invites(); track link.id) {
+        @if (!link.revoked_at) {
+          <div>
+            <span>{{ link.kind }} · {{ link.uses }} usos</span>
+            <span class="is-link-actions">
+              <button (click)="regenerate(link.id)">Regenerar</button>
+              <button (click)="revoke(link.id)">Revocar</button>
+            </span>
+          </div>
+        }
+      }
+    </section>
+  }
+</div>
+@if (shareOpen()) {
+  <div class="experience-overlay" (click)="shareOpen.set(false)">
+    <section
+      class="is-share"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Comparte tu invitación"
+      (click)="$event.stopPropagation()"
+    >
+      <header>
+        <h2>Comparte tu invitación</h2>
+        <button aria-label="Cerrar" (click)="shareOpen.set(false)">×</button>
+      </header>
+      <div class="is-share-grid">
+        <button (click)="whatsapp()">
+          <span class="is-wa">◉</span><b>WhatsApp</b><small>Invita por chat</small></button
+        ><button (click)="copy()">
+          <span class="is-link"><app-pop-icon name="link" [size]="24" /></span><b>Copiar enlace</b
+          ><small>Comparte el link</small></button
+        ><button (click)="studio.qr(joinUrl())">
+          <span class="is-download"><app-pop-icon name="download" [size]="24" /></span
+          ><b>Descargar QR</b><small>Guárdalo o imprímelo</small>
+        </button>
+      </div>
+      <input aria-label="Enlace de invitación" [value]="joinUrl()" readonly />
+    </section>
+  </div>
+}

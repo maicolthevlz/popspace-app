@@ -1,0 +1,54 @@
+<div class="link">
+  @if (loading()) {
+    <div class="hero">
+      <div class="pill">
+        <span class="pill-dot" style="background:#F8F4EA"></span>
+        <span class="pill-label">ABRIENDO EL ENLACE…</span>
+      </div>
+    </div>
+  } @else if (dead()) {
+    <div class="hero">
+      <div class="emoji emoji--dead"><app-pop-icon name="link" [size]="28" /></div>
+      <h2 class="name name--dead">Este enlace no abre</h2>
+      <div class="dead-reason">{{ dead() }}</div>
+    </div>
+    <div class="form">
+      <button class="link-btn link-btn--ghost" (click)="home()">Ir al inicio</button>
+      <div class="footer">LOS ENLACES DE POPSPACE MUEREN CON SU ESPACIO</div>
+    </div>
+  } @else if (link()) {
+    <div class="hero">
+      <div class="pill">
+        <span class="pill-dot" [style.background]="accent()"></span>
+        <span class="pill-label">{{ purposeTag() }} · POPLINK</span>
+      </div>
+      <div class="emoji">{{ link()!.emoji }}</div>
+      <h2 class="name">{{ link()!.title }}</h2>
+      <div class="purpose" [style.color]="accent()">{{ purposeLine() }}</div>
+      <div class="expires">{{ link()!.short_code }} · DESAPARECE EL {{ expiry() }}</div>
+      @if (linkExpiry()) {
+        <div class="expires">ESTE ENLACE CADUCA EL {{ linkExpiry() }}</div>
+      }
+    </div>
+
+    <div class="form">
+      @if (link()!.usable && !link()!.joinable) {
+        <div class="link-error">
+          Este enlace es para una pantalla, y las pantallas todavía se abren desde el teléfono
+          del anfitrión: en POPLIVE, «Abrir pantalla del evento».
+        </div>
+        <button class="link-btn link-btn--ghost" (click)="home()">Ir al inicio</button>
+        <div class="footer">ESTE ENLACE NO TE AGREGA AL ESPACIO</div>
+      } @else if (link()!.usable) {
+        <button class="link-btn" [style.background]="accent()" (click)="go()">
+          {{ ctaLabel() }}
+        </button>
+        <div class="footer">SIN EMAIL · SIN CONTRASEÑA · SIN APP</div>
+      } @else {
+        <div class="link-error">{{ link()!.message }}</div>
+        <button class="link-btn link-btn--ghost" (click)="home()">Ir al inicio</button>
+        <div class="footer">PÍDELE AL ANFITRIÓN UN ENLACE NUEVO</div>
+      }
+    </div>
+  }
+</div>

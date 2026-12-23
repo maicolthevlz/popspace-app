@@ -1,0 +1,165 @@
+/* FINALIZADO — «Este Popspace terminó» (póster nov-2026). */
+
+.finished {
+  min-height: 100dvh;
+  background: var(--cream);
+  padding-bottom: 34px;
+  animation: fadeIn var(--t-screen) var(--ease-out) both;
+}
+
+/* ── la foto rasgada de cabecera ──────────────────────────────────── */
+.fn-shot { position: relative; }
+.fn-photo { display: block; width: 100%; }
+/* El borde inferior roto, como si la foto se hubiera arrancado. */
+.fn-tear {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 22px;
+  background: var(--cream);
+  clip-path: polygon(
+    0% 100%, 0% 42%, 6% 60%, 13% 34%, 20% 58%, 27% 30%, 34% 55%, 41% 28%,
+    48% 52%, 55% 26%, 62% 54%, 69% 30%, 76% 57%, 83% 32%, 90% 58%, 96% 36%,
+    100% 54%, 100% 100%);
+}
+
+.fn-body {
+  position: relative;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+/* ── el sello de cierre ───────────────────────────────────────────── */
+.fn-seal {
+  width: 46px; height: 46px;
+  margin: -6px auto 0;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #FFF;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 5px 16px rgba(255, 74, 23, .36);
+  position: relative;
+  z-index: 2;
+}
+
+.fn-title {
+  margin: 14px 0 0;
+  font-size: clamp(32px, 10vw, 42px);
+  line-height: 1.04;
+  color: var(--ink);
+}
+.fn-sub {
+  margin: 7px 0 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+/* ── las cifras ───────────────────────────────────────────────────── */
+.fn-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 22px;
+}
+.fn-stat {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 16px 10px 17px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.fn-stat-ic {
+  width: 38px; height: 38px;
+  margin-bottom: 5px;
+  border-radius: var(--r-xs);
+  background: var(--glow);
+  color: var(--danger);
+  display: flex; align-items: center; justify-content: center;
+}
+.fn-stat-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+.fn-stat-label {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+/* ── los recortes esparcidos ──────────────────────────────────────── */
+.fn-prints {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 26px;
+  min-height: 112px;
+}
+.fn-print {
+  width: 96px;
+  padding: 5px 5px 14px;
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: 0 5px 16px rgba(23, 21, 18, .18);
+
+  /* Cada recorte cae con su propio ángulo: el desorden del álbum. */
+  &--0 { transform: rotate(-7deg); z-index: 1; }
+  &--1 { transform: rotate(3deg) translateY(-6px); z-index: 3; }
+  &--2 { transform: rotate(8deg); z-index: 2; }
+}
+.fn-print-photo { display: block; width: 100%; border-radius: 2px; }
+
+.fn-thanks {
+  margin: 24px 0 0;
+  font-size: 21px;
+  line-height: 1.32;
+  color: var(--ink);
+}
+
+/* ── llamada ──────────────────────────────────────────────────────── */
+.fn-cta {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 56px;
+  margin-top: 22px;
+  border-radius: var(--r-pill);
+  /* Negro: el cierre no compite con las acciones vivas del producto. */
+  background: var(--surface-inverse);
+  color: var(--on-dark-cream);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16.5px;
+  letter-spacing: -.01em;
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: scale(.97); }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+}
+
+.fn-foot {
+  margin: 14px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .1em;
+  line-height: 1.8;
+  color: rgb(var(--ink-rgb) / .36);
+}
+
+@media (max-width: 359px) {
+  .fn-print { width: 78px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .finished { animation: none; } }

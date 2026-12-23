@@ -1,0 +1,191 @@
+<div class="create">
+  <header class="ed-top">
+    <button class="ed-round" aria-label="Volver" (click)="goHome()">
+      <app-pop-icon name="arrowLeft" [size]="19" /></button
+    ><span class="ed-brand">POP<span>SPACE</span></span
+    ><span class="cr-header-note">Nuevo espacio</span>
+  </header>
+  <main class="cr-body">
+    <div class="ed-kicker"><span class="cr-dot"></span>Todo empieza con un plan</div>
+    <h1 class="ed-heading">¿Qué vamos<br />a vivir juntos?</h1>
+    <p class="ed-description">Dale un lugar a ese plan. Lo demás, lo crean entre todos.</p>
+    <section class="cr-preview" aria-label="Vista previa de tu espacio">
+      <app-photo
+        class="cr-preview-photo"
+        frame="bleed"
+        ratio="16 / 9"
+        [src]="cover()"
+        alt="Portada de ejemplo para tu espacio"
+      />
+      <div class="cr-preview-shade"></div>
+      <span class="cr-preview-badge">TU PRÓXIMA HISTORIA</span>
+      <div class="cr-preview-id">
+        <h2 class="hand-title">{{ previewTitle() }}</h2>
+        <p>{{ dateLabel() }}</p>
+      </div>
+      <label class="cr-cover-picker"
+        ><app-pop-icon name="image" [size]="14" />Elegir portada<input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-label="Portada de mi espacio"
+          (change)="chooseCover($event)" /></label
+      ><span class="cr-preview-sticker">juntos es mejor ♡</span>
+    </section>
+    <form (ngSubmit)="create()" novalidate>
+      <div class="ed-section">
+        <h2>01. Elige el plan</h2>
+        <span>¿Qué los reúne?</span>
+      </div>
+      <div class="chips" role="group" aria-label="Tipo de espacio">
+        @for (c of typeChips; track c.id) {
+          <button
+            type="button"
+            class="chip"
+            [class.is-on]="state.type() === c.id"
+            [attr.aria-pressed]="state.type() === c.id"
+            [attr.aria-label]="c.label"
+            (click)="state.setType(c.id)"
+          >
+            <span class="chip-emoji">{{ c.emoji }}</span
+            ><span>{{ c.label }}</span>
+            @if (state.type() === c.id) {
+              <span class="chip-tick"><app-pop-icon name="check" [size]="11" /></span>
+            }
+          </button>
+        }
+      </div>
+      <div class="ed-section"><h2>02. Hazlo tuyo</h2></div>
+      <section class="cr-paper">
+        <label class="field-label" for="cr-name"
+          >Nombre del espacio <span aria-hidden="true">*</span></label
+        >
+        <div class="name-row" [class.has-error]="attempted() && state.name().trim().length < 3">
+          <button
+            type="button"
+            class="name-emoji"
+            aria-label="Cambiar emoji"
+            (click)="state.cycleEmoji()"
+          >
+            {{ state.emoji() }}</button
+          ><input
+            id="cr-name"
+            aria-label="Nombre del espacio"
+            name="title"
+            maxlength="80"
+            class="name-input"
+            [ngModel]="state.name()"
+            (ngModelChange)="state.name.set($event)"
+            placeholder="Ej. Un fin de semana juntos"
+            [attr.aria-invalid]="attempted() && state.name().trim().length < 3"
+            required
+          />
+        </div>
+        <label class="field-label cr-host-label" for="cr-host"
+          >Tu nombre <span aria-hidden="true">*</span></label
+        >
+        <div class="name-row">
+          <span class="cr-field-icon"><app-pop-icon name="users" [size]="21" /></span
+          ><input
+            id="cr-host"
+            aria-label="Tu nombre"
+            name="host"
+            class="name-input"
+            maxlength="40"
+            [ngModel]="state.guest()"
+            (ngModelChange)="state.guest.set($event)"
+            placeholder="Así te verá el grupo"
+            autocomplete="nickname"
+            required
+          />
+        </div>
+        <label class="field-label cr-host-label" for="cr-about"
+          >¿De qué se trata? <span class="cr-optional">Opcional</span></label
+        >
+        <textarea
+          id="cr-about"
+          name="about"
+          class="cr-about"
+          rows="2"
+          maxlength="280"
+          [(ngModel)]="about"
+          placeholder="Ej. Fin de semana en la represa, salimos el viernes temprano"
+        ></textarea>
+        <p class="cr-hint">
+          <app-pop-icon name="crown" [size]="13" />Serás el anfitrión. Luego puedes sumar a tu
+          gente.
+        </p>
+      </section>
+      <div class="ed-section">
+        <h2>03. Dale su momento</h2>
+        <span>Fechas opcionales</span>
+      </div>
+      <section class="cr-paper">
+        <div class="cr-date-grid">
+          <label for="cr-start"
+            >Desde<input id="cr-start" name="start" type="date" [(ngModel)]="start" /></label
+          ><label for="cr-end"
+            >Hasta<input id="cr-end" name="end" type="date" [(ngModel)]="end" [min]="start"
+          /></label>
+        </div>
+        <p class="cr-hint">Estas fechas aparecerán en tu invitación.</p>
+        <div class="cr-divider"></div>
+        <span class="field-label">¿Cuánto tiempo estará disponible?</span>
+        <div class="cr-durations">
+          @for (d of durations; track d.key) {
+            <button
+              type="button"
+              [class.is-on]="state.duration() === d.key"
+              [attr.aria-pressed]="state.duration() === d.key"
+              (click)="state.duration.set(d.key)"
+            >
+              <strong>{{ d.label }}</strong
+              ><span>{{ d.hint }}</span>
+            </button>
+          }
+        </div>
+        <p class="cr-hint">
+          <app-pop-icon name="clock" [size]="13" />El tiempo empieza al crear tu espacio.
+        </p>
+      </section>
+      <div class="ed-section">
+        <h2>04. ¿Quién entra?</h2>
+        <span>Puedes cambiarlo después</span>
+      </div>
+      <section class="cr-paper">
+        <div class="cr-choices" role="radiogroup" aria-label="Quién puede entrar">
+          @for (a of accessOptions; track a.key) {
+            <button
+              type="button"
+              role="radio"
+              [class.is-on]="access() === a.key"
+              [attr.aria-checked]="access() === a.key"
+              (click)="access.set(a.key)"
+            >
+              <app-pop-icon [name]="a.icon" [size]="18" /><strong>{{ a.label }}</strong
+              ><span>{{ a.hint }}</span>
+            </button>
+          }
+        </div>
+        <div class="cr-divider"></div>
+        <label class="cr-toggle">
+          <span class="cr-toggle-text"
+            ><strong>Fotos sorpresa</strong
+            ><span>Cada quien ve solo sus fotos hasta que el espacio cierre.</span></span
+          ><input type="checkbox" name="surprise" [(ngModel)]="surprise" />
+        </label>
+      </section>
+      @if (error()) {
+        <p class="cr-error" role="alert">{{ error() }}</p>
+      }
+      <div class="cta-anchor">
+        <div class="cta-inner">
+          <span>Un espacio temporal. Recuerdos de verdad.</span
+          ><button class="cta ed-primary" type="submit" [disabled]="state.creating()">
+            {{ state.creating() ? 'Creando tu espacio…' : 'Crear Popspace'
+            }}<app-pop-icon name="arrow" [size]="19" />
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>

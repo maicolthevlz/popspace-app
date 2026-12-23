@@ -1,0 +1,111 @@
+<div class="created">
+  <header class="ed-top">
+    <button class="ed-round" aria-label="Volver" (click)="goRoom()">
+      <app-pop-icon name="arrowLeft" [size]="19" /></button
+    ><span class="ed-brand">POP<span>SPACE</span></span
+    ><button class="ed-round" aria-label="Personalizar invitación" (click)="customize()">
+      <app-pop-icon name="sliders" [size]="18" />
+    </button>
+  </header>
+  <main class="iv-body">
+    <div class="iv-success"><app-pop-icon name="check" [size]="13" />Tu espacio está listo</div>
+    <h1 class="ed-heading">Los buenos planes<br />se comparten.</h1>
+    <p class="ed-description">Tu gente, un enlace y muchas historias por vivir.</p>
+    <article class="card">
+      <div class="card-shot">
+        <app-photo class="card-photo" frame="bleed" ratio="4 / 3" [src]="cover()" [alt]="title()" />
+        <div class="card-veil"></div>
+        <span class="card-stamp">ESTÁS INVITADO</span>
+        <div class="card-id">
+          <h2 class="hand-title card-name">{{ title() }}</h2>
+          <span class="card-ribbon"
+            ><app-pop-icon name="calendar" [size]="12" />{{ dateRibbon() }}</span
+          >
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="card-host">
+          <app-photo
+            class="card-host-face"
+            frame="avatar"
+            ratio="1"
+            [src]="hostPhoto()"
+            alt="Anfitrión"
+          />
+          <div>
+            <span>Tu anfitrión</span><strong>{{ hostName() }}</strong>
+          </div>
+          <span class="card-host-crown"><app-pop-icon name="crown" [size]="20" /></span>
+        </div>
+        <div class="card-note">
+          <div>
+            <p class="hand-note">{{ studio.data().invitation?.message || invBody() }}</p>
+            <div class="card-people">
+              <div class="card-faces">
+                @for (f of attendees(); track $index) {
+                  <app-photo
+                    class="card-face"
+                    frame="avatar"
+                    ratio="1"
+                    [src]="avatar(f)"
+                    [alt]="f"
+                  />
+                }
+              </div>
+              <span>{{ peopleLine() }}</span>
+            </div>
+          </div>
+          <div class="card-qr"><popspace-qr [data]="joinUrl()" /><span>Escanea y únete</span></div>
+        </div>
+      </div>
+      <div class="code">
+        <div>
+          <span class="code-label">O ENTRA CON EL CÓDIGO</span
+          ><strong class="code-value">{{ isReal() ? api.shortCode() : 'GTP-4K9' }}</strong>
+        </div>
+        <span class="code-exp"
+          ><app-pop-icon name="clock" [size]="13" />{{
+            isReal() ? api.expiryText() : 'Espacio temporal'
+          }}</span
+        >
+      </div>
+    </article>
+    <div class="ed-section">
+      <h2>Haz que llegue a tu gente</h2>
+      <app-pop-icon name="share" [size]="17" />
+    </div>
+    <div class="channels">
+      <button class="ch" (click)="shareWhatsApp()">
+        <span class="ch-disc ch-disc--wa"><app-pop-icon name="phone" [size]="20" /></span
+        ><span>WhatsApp</span></button
+      ><button class="ch" (click)="copyLink()">
+        <span class="ch-disc"
+          ><app-pop-icon [name]="state.copied() ? 'check' : 'link'" [size]="20" /></span
+        ><span>{{ state.copied() ? 'Copiado' : 'Copiar enlace' }}</span></button
+      ><button class="ch" (click)="saveQr()">
+        <span class="ch-disc"><app-pop-icon name="qr" [size]="20" /></span
+        ><span>Descargar QR</span></button
+      ><button class="ch" (click)="shareLink()">
+        <span class="ch-disc"><app-pop-icon name="share" [size]="20" /></span><span>Compartir</span>
+      </button>
+    </div>
+    <div class="iv-link">
+      <app-pop-icon name="link" [size]="13" /><span>{{ joinUrl() }}</span>
+    </div>
+    <button class="iv-customize ed-secondary" (click)="customize()">
+      <app-pop-icon name="image" [size]="17" />Personalizar mi invitación<app-pop-icon
+        name="chev"
+        [size]="15"
+      />
+    </button>
+    <button class="open-room ed-primary" (click)="goRoom()">
+      Vamos a la sala<app-pop-icon name="arrow" [size]="19" /></button
+    ><button class="guest-view ed-link" (click)="goJoinFlow()">
+      Ver cómo entra un invitado<app-pop-icon name="arrow" [size]="14" />
+    </button>
+    <button class="ed-link" (click)="qrStudio()">
+      <app-pop-icon name="qr" [size]="15" />Crear un QR personalizado
+    </button>
+    <p class="iv-footer">El plan ya tiene un lugar. Solo faltan ustedes. ♡</p>
+  </main>
+</div>

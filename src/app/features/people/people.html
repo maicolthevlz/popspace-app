@@ -1,0 +1,281 @@
+<div class="pp">
+  <app-cover
+    [photo]="cover"
+    [title]="state.name()"
+    [emoji]="api.connected() ? state.emoji() : '🌴'"
+    [subtitle]="subtitle()"
+    (back)="back()"
+    (menu)="ui.openSheet('people')"
+  />
+
+  <!-- ══ PESTAÑAS ══ -->
+  <nav class="pp-tabs" role="tablist">
+    @for (t of tabs; track t.key) {
+      <button
+        class="pp-tab"
+        role="tab"
+        [class.is-on]="tab() === t.key"
+        [attr.aria-selected]="tab() === t.key"
+        (click)="pickTab(t.key)"
+      >
+        <app-pop-icon class="pp-tab-icon" [name]="t.icon" [size]="17" />
+        <span class="pp-tab-label">{{ t.label }}</span>
+      </button>
+    }
+  </nav>
+
+  <!-- ══ RESUMEN ══ -->
+  @if (tab() === 'resumen') {
+    <div class="pp-list">
+      <div class="pp-sum">
+        @for (s of summary(); track s.label) {
+          <div class="pp-sum-tile">
+            <span class="pp-sum-ic" [style.background]="s.tint">
+              <app-pop-icon [name]="s.icon" [size]="17" />
+            </span>
+            <span class="pp-sum-value">{{ s.value }}</span>
+            <span class="pp-sum-label">{{ s.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (tab() === 'chat') {
+    <section class="people-chat" aria-label="Chat del grupo">
+      @for (row of chatRows(); track row.key) {
+        <article
+          class="chat-bubble"
+          [class.is-mine]="row.mine"
+          [class.is-first]="row.first"
+          [class.is-last]="row.last"
+          [class.is-failed]="row.state === 'failed'"
+        >
+          @if (row.first && !row.mine) {
+            <b>{{ row.name }}</b>
+          }
+          @if (canRemove(row)) {
+            <button
+              type="button"
+              class="chat-text"
+              [attr.aria-expanded]="chatFocus() === row.key"
+              (click)="toggleChat(row)"
+            >
+              {{ row.text }}
+            </button>
+          } @else {
+            <p>{{ row.text }}</p>
+          }
+          @if (chatFocus() === row.key) {
+            <button type="button" class="chat-remove" (click)="removeChat(row)">
+              {{ row.mine ? 'Quitar mi mensaje' : 'Quitar del chat' }}
+            </button>
+          }
+          @if (row.state === 'sending') {
+            <small class="chat-state" aria-live="polite">Enviando…</small>
+          } @else if (row.state === 'failed') {
+            <span class="chat-failed" role="alert">
+              No se envió.
+              <button type="button" (click)="retry(row)">Reintentar</button>
+              <button type="button" (click)="discard(row)">Descartar</button>
+            </span>
+          } @else if (row.last) {
+            <small>{{ row.time }}</small>
+          }
+        </article>
+      }
+      @if (!chatRows().length) {
+        <p class="experience-empty">
+          Los mejores planes empiezan con una conversación. ¿Quién se apunta?
+        </p>
+      }
+      <form class="chat-compose" (ngSubmit)="send()">
+        <input
+          class="experience-input"
+          name="message"
+          [(ngModel)]="message"
+          maxlength="1000"
+          aria-label="Mensaje al grupo"
+          placeholder="Escribe al grupo…"
+          required
+        /><button class="chat-send" [disabled]="!message.trim()" aria-label="Enviar mensaje">
+          <app-pop-icon name="send" [size]="20" />
+        </button>
+      </form>
+    </section>
+  }
+
+  <!-- ══ ACTIVIDAD ══ -->
+  @if (tab() === 'actividad') {
+    <div class="pp-list">
+      @if (api.connected()) {
+        @if (activity().length) {
+          @for (a of activity(); track a.text + a.when) {
+            <article class="pp-act">
+              <span class="pp-act-ic"><app-pop-icon [name]="a.icon" [size]="16" /></span>
+              <span class="pp-act-text">{{ a.text }}</span>
+              <span class="pp-act-when">{{ a.when }}</span>
+            </article>
+          }
+        } @else {
+          <p class="pp-blank-sub pp-act-empty">Todavía no ha pasado nada en este espacio.</p>
+        }
+      } @else {
+        <div class="pp-blank">
+          <span class="pp-blank-ic"><app-pop-icon name="bell" [size]="26" /></span>
+          <h2 class="pp-blank-title">La actividad es del espacio real</h2>
+          <p class="pp-blank-sub">
+            Aquí aparece el historial que guarda el servidor: quién entró, qué se anunció, quién
+            llegó y qué decidió el grupo. Entra con un código para verlo.
+          </p>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ══ GRUPOS DE PRESENCIA ══ -->
+  @if (tab() === 'personas') {
+    <div class="pp-list">
+      <!-- Asistencia del viaje: la dona del póster, con los conteos reales -->
+      <section class="pp-att">
+        <header class="pp-att-top">
+          <h2 class="pp-att-head">Asistencia del viaje</h2>
+          <app-pop-icon class="pp-chev" name="chev" [size]="17" />
+        </header>
+        <div class="pp-att-body">
+          <div class="pp-donut" [style.background]="donut()">
+            <span class="pp-donut-hole">
+              <span class="pp-donut-n">{{ total() }}</span>
+              <span class="pp-donut-label">personas</span>
+            </span>
+          </div>
+          <dl class="pp-att-keys">
+            @for (g of groups(); track g.key) {
+              <div>
+                <dt><i class="pp-key" [style.background]="g.dot"></i></dt>
+                <dd>{{ g.rows.length }} {{ g.label.toLowerCase() }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+        <div class="pp-att-foot">
+          <span class="pp-att-faces">
+            @for (r of firstFive(); track r.name) {
+              <app-photo
+                class="pp-att-face"
+                frame="avatar"
+                ratio="1"
+                [src]="r.photo"
+                [alt]="r.name"
+              />
+            }
+            @if (rest() > 0) {
+              <span class="pp-att-rest">+{{ rest() }}</span>
+            }
+          </span>
+          <span class="pp-att-note">{{ attendanceNote() }}</span>
+        </div>
+      </section>
+
+      @for (g of groups(); track g.key) {
+        <div class="pp-group">
+          <h2 class="pp-group-head">
+            <span class="pp-group-dot" [style.background]="g.dot"></span>
+            <span class="pp-group-label">{{ g.label }}</span>
+            <span class="pp-group-count" [style.background]="g.dot">{{ g.rows.length }}</span>
+          </h2>
+
+          @for (r of g.rows; track r.name) {
+            <article class="pp-row">
+              <app-photo class="pp-face" frame="avatar" ratio="1" [src]="r.photo" [alt]="r.name" />
+              <div class="pp-row-text">
+                <div class="pp-row-top">
+                  <span class="pp-name">{{ r.name }}{{ r.isMe ? ' (tú)' : '' }}</span>
+                  @if (r.role === 'Anfitrión') {
+                    <span class="pp-chip pp-chip--host">
+                      <app-pop-icon name="crown" [size]="12" /> Anfitrión
+                    </span>
+                  } @else if (r.role === 'Coanfitrión') {
+                    <span class="pp-chip pp-chip--co">
+                      <app-pop-icon name="star" [size]="12" /> Coanfitrión
+                    </span>
+                  } @else {
+                    <span class="pp-chip">Invitado</span>
+                  }
+                </div>
+                <div class="pp-status">
+                  @if (r.icon) {
+                    <app-pop-icon class="pp-status-icon" [name]="r.icon" [size]="14" />
+                  } @else {
+                    <span class="pp-status-dot" [style.background]="g.dot"></span>
+                  }
+                  <span>{{ r.status }}</span>
+                </div>
+              </div>
+              <button class="pp-row-menu" aria-label="Opciones" (click)="rowMenu()">
+                <app-pop-icon name="more" [size]="18" />
+              </button>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- Leyenda de roles y estados, el recorte de papel del póster -->
+      <div class="torn pp-legend">
+        <span class="tape"></span>
+        <h3 class="hand-head pp-legend-head">Qué significa cada cosa</h3>
+        <dl class="pp-legend-list">
+          <div>
+            <dt><app-pop-icon name="crown" [size]="13" /> Anfitrión</dt>
+            <dd>Organiza y coordina</dd>
+          </div>
+          <div>
+            <dt><app-pop-icon name="person" [size]="13" /> Invitado</dt>
+            <dd>Se unió al plan</dd>
+          </div>
+          <div>
+            <dt><i class="pp-key" style="background: var(--yes)"></i>En el evento</dt>
+            <dd>Ya está en el destino</dd>
+          </div>
+          <div>
+            <dt><i class="pp-key" style="background: var(--warn)"></i>En camino</dt>
+            <dd>Va en ruta</dd>
+          </div>
+          <div>
+            <dt><i class="pp-key" style="background: rgb(var(--ink-rgb) / 0.3)"></i>Por unirse</dt>
+            <dd>Aún no ha salido</dd>
+          </div>
+        </dl>
+      </div>
+
+      @if (api.connected()) {
+        <section class="people-my-status">
+          <h3>¿Dónde estás ahora?</h3>
+          <input
+            class="experience-input"
+            name="travelNote"
+            [(ngModel)]="travelNote"
+            aria-label="Nota de llegada"
+            placeholder="Ej. En ruta · llego a las 2:15 PM"
+            maxlength="120"
+          />
+          <div>
+            <button (click)="travel('aqui')">● Ya llegué</button
+            ><button (click)="travel('camino')">● En camino</button
+            ><button (click)="travel('por_unirse')">● Por unirme</button>
+          </div>
+          <button class="experience-secondary" (click)="studio.shareLocation()">
+            Compartir mi ubicación
+          </button>
+          <button class="experience-secondary" (click)="studio.clearLocation()">
+            Dejar de compartir mi ubicación
+          </button>
+        </section>
+      }
+      <button class="pp-invite" (click)="invite()">Invitar más personas</button>
+
+      @if (!api.connected()) {
+      } @else {}
+    </div>
+  }
+</div>

@@ -1,0 +1,442 @@
+@use '../../core/ui/editorial-flow' as flow;
+@include flow.base();
+.my-home {
+  background: var(--cream);
+  padding-bottom: 22px;
+}
+.my-profile {
+  width: 35px;
+  height: 35px;
+  background: #f1dfc7;
+  color: #a26f3c;
+  border: 1px solid #e8d4b5;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+.my-body {
+  padding: 19px 21px 0;
+}
+.my-body > .ed-kicker {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.my-body > .ed-heading {
+  font-size: 35px;
+  margin-top: 12px;
+}
+.my-main-actions {
+  display: grid;
+  gap: 9px;
+  margin: 24px 0 30px;
+}
+.my-main-actions .ed-secondary {
+  font-size: 12px;
+  min-height: 48px;
+}
+.my-refresh {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-micro);
+  color: #aa835c;
+  min-height: 32px;
+}
+.my-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--line-warm);
+  padding-bottom: 10px;
+}
+.my-tabs button {
+  border-radius: 30px;
+  padding: 9px 15px;
+  font-size: var(--fs-micro);
+  color: #9c866b;
+}
+.my-tabs .is-on {
+  background: #f5e1c9;
+  color: #a45825;
+  font-weight: 650;
+}
+.my-list {
+  display: grid;
+  gap: 12px;
+}
+.my-card {
+  position: relative;
+  background: var(--paper-warm);
+  border: 1px solid #eadcc5;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.my-card-main {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 12px;
+}
+.my-card-photo {
+  width: 83px;
+  height: 103px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex: none;
+}
+.my-card-main > div {
+  flex: 1;
+  min-width: 0;
+}
+.my-card-role {
+  font-size: 7px;
+  color: #ad8b62;
+  letter-spacing: 0.1em;
+}
+.my-card h3 {
+  font: 700 18px/1.15 var(--font-editorial);
+  margin: 7px 0 9px;
+  overflow-wrap: anywhere;
+  padding-right: 9px;
+}
+.my-card p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-micro);
+  color: #a18b6e;
+  margin: 0;
+}
+.my-card small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-micro);
+  color: #cf7740;
+  margin-top: 9px;
+}
+.my-card small.is-muted {
+  color: #a2927c;
+}
+.my-card-main > app-pop-icon {
+  color: #b79b79;
+}
+.my-card-more {
+  position: absolute;
+  right: 10px;
+  top: 5px;
+  min-width: 26px;
+  min-height: 26px;
+  display: grid;
+  place-items: center;
+  color: #af9778;
+}
+.my-forget {
+  padding: 13px;
+  background: #fff0dc;
+  border-top: 1px solid #edddc4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.my-forget span {
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  width: 100%;
+  color: #a18662;
+}
+.my-forget button {
+  font-size: var(--fs-micro);
+  padding: 8px;
+  border: 1px solid #e3cbaa;
+  border-radius: 8px;
+}
+.my-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  background: var(--paper-warm);
+  border: 1px dashed #decaac;
+  border-radius: 20px;
+  padding: 25px 18px;
+}
+.my-empty > span {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 18px;
+  background: #f8ead4;
+  color: #ca8f51;
+  transform: rotate(-5deg);
+}
+.my-empty h3 {
+  font: 700 22px/1.1 var(--font-editorial);
+  max-width: 230px;
+  margin: 16px 0 9px;
+}
+.my-empty p {
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+  color: #a28b6f;
+  max-width: 250px;
+  margin: 0;
+}
+.my-empty button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-micro);
+  color: #dc6520;
+  margin-top: 14px;
+  min-height: 35px;
+  font-weight: 650;
+}
+.my-demo {
+  width: 100%;
+  height: 236px;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  text-align: left;
+  color: #fff7e9;
+}
+.my-demo-photo {
+  width: 100%;
+  height: 100%;
+}
+.my-demo-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0002, #0000 20%, #1c1c17c9);
+}
+.my-demo-badge {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: #fff4dcdd;
+  color: #7f522e;
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+}
+.my-demo-copy {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  display: grid;
+  gap: 9px;
+}
+.my-demo-copy > strong {
+  font-size: 34px;
+  line-height: 1.1;
+}
+.my-demo-copy > span {
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  max-width: 250px;
+  color: #e6d4b9;
+}
+.my-demo-copy b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-micro);
+  color: #ffcf8f;
+  margin-top: 3px;
+}
+.my-qr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: #f2e5cf;
+  border: 1px solid #e6d5b8;
+  border-radius: 17px;
+  padding: 17px 12px;
+  margin-top: 18px;
+  text-align: left;
+}
+.my-qr > span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--paper-warm);
+  color: #b68854;
+  border-radius: 12px;
+  flex: none;
+}
+.my-qr > div {
+  flex: 1;
+}
+.my-qr h2 {
+  font: 700 17px var(--font-editorial);
+  margin: 0 0 6px;
+}
+.my-qr p {
+  font-size: var(--fs-micro);
+  color: #a08662;
+  line-height: 1.5;
+  margin: 0;
+}
+.my-qr > app-pop-icon {
+  color: #ba915f;
+}
+.my-device {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  font-size: var(--fs-micro);
+  color: #a99276;
+  margin: 22px 0 0;
+}
+.my-foot {
+  font-size: 24px;
+  color: #bf9467;
+  text-align: center;
+  margin-top: 17px;
+}
+.my-error {
+  border: 1px solid #e9bd9c;
+  background: var(--paper-tint);
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #ab612f;
+}
+.my-incoming {
+  display: grid;
+  gap: 8px;
+}
+.my-incoming article {
+  display: flex;
+  align-items: center;
+  background: var(--paper-warm);
+  border: 1px solid #e7d8bf;
+  border-radius: 15px;
+  padding: 12px;
+  gap: 8px;
+}
+.my-incoming article > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  text-align: left;
+  color: #bf8d53;
+}
+.my-incoming article > button > div {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+.my-incoming strong {
+  font: 700 16px var(--font-editorial);
+  color: #69503b;
+}
+.my-incoming span {
+  font-size: var(--fs-micro);
+  color: #a78b69;
+}
+.my-incoming article > button:last-child {
+  width: var(--touch);
+  height: var(--touch);
+  display: grid;
+  place-items: center;
+  color: #bca17e;
+}
+.my-overlay {
+  position: fixed;
+  inset: 0;
+  background: #21180d80;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+}
+.my-dialog {
+  position: relative;
+  max-width: 400px;
+  width: 100%;
+  background: var(--cream);
+  border-radius: 24px;
+  padding: 27px 22px;
+  box-shadow: 0 20px 60px #0003;
+}
+.my-dialog-close {
+  position: absolute;
+  right: 9px;
+  top: 7px;
+  width: var(--touch);
+  height: var(--touch);
+  display: grid;
+  place-items: center;
+}
+.my-dialog label {
+  display: block;
+  font-size: 12px;
+  margin-top: 24px;
+}
+.my-dialog input {
+  width: 100%;
+  border: 1px solid #decaad;
+  background: var(--paper-warm);
+  border-radius: 12px;
+  padding: 13px;
+  margin-top: 8px;
+}
+.my-dialog p {
+  font-size: var(--fs-micro);
+  color: #9d876a;
+  line-height: 1.7;
+  margin: 15px 0 22px;
+}
+
+/* Apariencia: control segmentado de tres posiciones, en el diálogo de perfil. */
+.my-theme {
+  border: 0;
+  padding: 0;
+  margin: 26px 0 0;
+  legend {
+    font-size: 12px;
+    padding: 0;
+    margin-bottom: 8px;
+  }
+}
+.my-theme-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgb(var(--ink-rgb) / 0.06);
+  button {
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 10px;
+    font-size: var(--fs-caption);
+    color: var(--ink-soft);
+    transition: background var(--t-soft) ease, color var(--t-soft) ease;
+  }
+  button.on {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--elev-1);
+  }
+}
+.my-dialog p.my-theme-note {
+  margin: 8px 0 0;
+}

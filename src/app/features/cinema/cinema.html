@@ -1,0 +1,350 @@
+<div class="cn" [class.is-studio]="openId()">
+  <header class="cn-top">
+    <button class="cn-round" type="button" [attr.aria-label]="openId() ? 'Volver a las películas' : 'Volver a la sala'" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <div class="cn-brand">
+      <span class="cn-kicker">POP CINEMA</span>
+      @if (openId() && draft(); as d) {
+        <h1 class="cn-title cn-title--studio">{{ d.title || 'Nuestra película' }}</h1>
+        <span class="cn-sub">{{ styleInfo[d.style].name }} · {{ d.aspect }} · {{ clock(total()) }}</span>
+      } @else {
+        <h1 class="cn-title">Every moment<br /><em>deserves a movie.</em></h1>
+      }
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="cn-note is-error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="cn-note is-ok" role="status">{{ notice() }}</p>
+  }
+
+  @if (loading() && !view()) {
+    <div class="cn-skeleton" aria-busy="true" aria-label="Cargando las películas"></div>
+  } @else if (!api.connected()) {
+    <section class="cn-empty">
+      <h2>Abre un espacio para hacer su película</h2>
+      <p>POP Cinema monta la película con los recuerdos reales de un espacio.</p>
+    </section>
+  } @else if (view(); as v) {
+    @if (!openId()) {
+      <!-- ─────────────── LISTA ─────────────── -->
+      <section class="cn-finale" aria-labelledby="cn-fin-h">
+        <span class="cn-reel" aria-hidden="true"></span>
+        <h2 id="cn-fin-h">Cinema Finale</h2>
+        @if (finale(); as f) {
+          <p>La película final del espacio: {{ f.scenes.length }} escenas, {{ clock(f.duration_ms) }}.</p>
+          <button class="cn-btn cn-btn--amber" type="button" (click)="openStudio(f)">Ver la película final</button>
+        } @else if (v.space_open && v.is_staff) {
+          <p>Cuando el espacio esté por cerrar, prepara la película con todo lo que pasó. No cambia cuándo se cierra.</p>
+          <button class="cn-btn cn-btn--amber" type="button" [disabled]="busy()" (click)="makeFinale()">Preparar la película final</button>
+        } @else if (v.space_open) {
+          <p>Quien organiza el espacio puede preparar la película final antes del cierre.</p>
+        } @else {
+          <p>El espacio ya cerró sin película final. Las películas guardadas siguen aquí para verlas y exportarlas.</p>
+        }
+      </section>
+
+      @if (v.space_open) {
+        <section class="cn-new" aria-labelledby="cn-new-h">
+          <h2 id="cn-new-h" class="cn-h">Una película nueva</h2>
+          @if (!mediaCount()) {
+            <p class="cn-note is-ok cn-flat">
+              Todavía no hay recuerdos con foto o vídeo. La película se ve mejor con ellos.
+              <button class="cn-link" type="button" (click)="toMemories()">Guardar recuerdos</button>
+            </p>
+          }
+          <p class="cn-lead">
+            {{ v.cards.length }} recuerdos, {{ mediaCount() }} con foto o vídeo. Elige el estilo y POP Cinema propone las escenas; luego las cambias a tu gusto.
+          </p>
+          <ul class="cn-styles" role="radiogroup" aria-label="Estilo de la película">
+            @for (s of styles; track s; let i = $index) {
+              <li>
+                <button
+                  type="button"
+                  role="radio"
+                  class="cn-style"
+                  [class.is-on]="newStyle() === s"
+                  [attr.aria-checked]="newStyle() === s"
+                  [attr.data-style]="s"
+                  (click)="newStyle.set(s)"
+                >
+                  <span class="cn-style-n">{{ i + 1 }}</span>
+                  <span class="cn-style-name">{{ styleInfo[s].name }}</span>
+                  <span class="cn-style-line">{{ styleInfo[s].line }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <div class="cn-row">
+            <span class="cn-label" id="cn-asp">Formato</span>
+            <div class="cn-seg" role="radiogroup" aria-labelledby="cn-asp">
+              @for (a of aspects; track a) {
+                <button type="button" role="radio" [class.is-on]="newAspect() === a" [attr.aria-checked]="newAspect() === a" (click)="newAspect.set(a)">
+                  {{ a }}
+                </button>
+              }
+            </div>
+          </div>
+          <button class="cn-btn" type="button" [disabled]="busy()" (click)="create()">Proponer la película</button>
+        </section>
+      }
+
+      <section class="cn-list" aria-labelledby="cn-list-h">
+        <h2 id="cn-list-h" class="cn-h">Películas del espacio</h2>
+        @if (!others().length) {
+          <p class="cn-lead">Todavía no hay películas. La primera puede ser la tuya.</p>
+        }
+        <ul>
+          @for (p of others(); track p.id) {
+            <li>
+              <button type="button" class="cn-item" (click)="openStudio(p)">
+                <span class="cn-item-style">{{ styleInfo[p.style].name }}</span>
+                <strong>{{ p.title }}</strong>
+                <span class="cn-item-meta">{{ p.author_name }} · {{ p.scenes.length }} escenas · {{ clock(p.duration_ms) }} · {{ p.aspect }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else if (draft(); as d) {
+      <!-- ─────────────── CINEMA STUDIO ─────────────── -->
+      <section class="cn-studio" aria-label="Cinema Studio">
+        <div class="cn-screen" [attr.data-aspect]="d.aspect">
+          <canvas #stage class="cn-canvas" role="img" [attr.aria-label]="'Vista previa de ' + (d.title || 'la película')"></canvas>
+          @if (preparing()) {
+            <span class="cn-loading" role="status">Cargando los recuerdos…</span>
+          }
+        </div>
+
+        <div class="cn-transport">
+          <button class="cn-play" type="button" [attr.aria-label]="playing() ? 'Pausar' : 'Reproducir'" [disabled]="!scenes().length" (click)="togglePlay()">
+            <app-pop-icon [name]="playing() ? 'pause' : 'play'" [size]="20" />
+          </button>
+          <input
+            class="cn-scrub"
+            type="range"
+            min="0"
+            [max]="total()"
+            step="40"
+            [value]="t()"
+            aria-label="Posición en la película"
+            (input)="seek($any($event.target).value)"
+          />
+          <span class="cn-time">{{ clock(t()) }} / {{ clock(total()) }}</span>
+        </div>
+
+        @if (project()?.missing_cards?.length) {
+          <p class="cn-note is-error">
+            Algunos recuerdos de esta película se borraron. Sus escenas no se ven.
+            @if (editable()) {
+              <button class="cn-link" type="button" (click)="dropMissing()">Quitarlas</button>
+            }
+          </p>
+        }
+
+        <ol class="cn-strip" aria-label="Escenas">
+          @for (s of d.scenes; track s.id; let i = $index) {
+            <li [style.flex-basis.px]="sceneWidth(s)">
+              <button
+                type="button"
+                class="cn-chip"
+                [class.is-on]="selected() === i"
+                [class.has-problem]="problems()[i]"
+                [attr.aria-current]="selected() === i ? 'true' : null"
+                [attr.aria-label]="'Escena ' + (i + 1) + ': ' + kindLabel[s.kind] + (problems()[i] ? ', ' + problems()[i] : '')"
+                (click)="selectScene(i)"
+              >
+                <span class="cn-chip-k">{{ kindLabel[s.kind] }}</span>
+                <span class="cn-chip-d">{{ (s.duration_ms / 1000).toFixed(1) }} s</span>
+              </button>
+            </li>
+          }
+        </ol>
+
+        @if (editable()) {
+          @if (current(); as s) {
+            <fieldset class="cn-scene">
+              <legend>Escena {{ selected() + 1 }} · {{ kindLabel[s.kind] }}</legend>
+              @if (problems()[selected()]; as why) {
+                <p class="cn-warn">{{ why }}</p>
+              }
+
+              @if (s.kind === 'photo' || s.kind === 'video') {
+                <label class="cn-field">
+                  <span>Recuerdo</span>
+                  <select [ngModel]="s.card_id" (ngModelChange)="patchScene({ card_id: $event })">
+                    @for (c of cardsFor(s.kind); track c.id) {
+                      <option [ngValue]="c.id">{{ c.title }} · {{ c.author_name }}</option>
+                    }
+                  </select>
+                </label>
+              }
+              @if (s.kind !== 'credits') {
+                <label class="cn-field">
+                  <span>Título</span>
+                  <input type="text" maxlength="80" [ngModel]="s.title" (ngModelChange)="patchScene({ title: $event })" />
+                </label>
+              }
+              @if (s.kind === 'text' || s.kind === 'photo' || s.kind === 'title') {
+                <label class="cn-field">
+                  <span>Texto</span>
+                  <textarea rows="2" maxlength="240" [ngModel]="s.text" (ngModelChange)="patchScene({ text: $event })"></textarea>
+                </label>
+              }
+              <label class="cn-field">
+                <span>Duración · {{ (s.duration_ms / 1000).toFixed(1) }} s</span>
+                <input type="range" min="1500" max="12000" step="250" [ngModel]="s.duration_ms" (ngModelChange)="patchScene({ duration_ms: +$event })" />
+              </label>
+              <div class="cn-two">
+                <label class="cn-field">
+                  <span>Entrada</span>
+                  <select [ngModel]="s.transition" (ngModelChange)="patchScene({ transition: $event })">
+                    @for (tr of transitions; track tr) {
+                      <option [ngValue]="tr">{{ transitionLabel[tr] }}</option>
+                    }
+                  </select>
+                </label>
+                @if (s.kind === 'photo' || s.kind === 'places' || s.kind === 'title') {
+                  <label class="cn-field">
+                    <span>Movimiento</span>
+                    <select [ngModel]="s.motion" (ngModelChange)="patchScene({ motion: $event })">
+                      @for (m of motions; track m) {
+                        <option [ngValue]="m">{{ motionLabel[m] }}</option>
+                      }
+                    </select>
+                  </label>
+                }
+                @if (s.kind === 'video') {
+                  <label class="cn-field">
+                    <span>Empieza en (s)</span>
+                    <input type="number" min="0" max="600" step="0.5" [ngModel]="s.clip_start_ms / 1000" (ngModelChange)="patchScene({ clip_start_ms: Math.round(+$event * 1000) })" />
+                  </label>
+                }
+              </div>
+
+              @if (s.kind === 'stats') {
+                <div class="cn-checks" role="group" aria-label="Cifras de la escena">
+                  @for (st of v.stats; track st.key) {
+                    <label><input type="checkbox" [checked]="s.stats.includes(st.key)" (change)="toggleStat(st.key)" /> {{ st.value }} {{ st.label }}</label>
+                  }
+                </div>
+              }
+              @if (s.kind === 'places') {
+                <div class="cn-checks" role="group" aria-label="Lugares de la escena">
+                  @for (pl of v.places; track pl.id) {
+                    <label><input type="checkbox" [checked]="s.place_ids.includes(pl.id)" (change)="togglePlace(pl.id)" /> {{ pl.name }}</label>
+                  } @empty {
+                    <p class="cn-lead">El mapa del espacio todavía no tiene lugares.</p>
+                  }
+                </div>
+              }
+
+              <div class="cn-actions">
+                <button class="cn-ghost" type="button" aria-label="Mover antes" [disabled]="selected() === 0" (click)="moveScene(-1)">←</button>
+                <button class="cn-ghost" type="button" aria-label="Mover después" [disabled]="selected() === d.scenes.length - 1" (click)="moveScene(1)">→</button>
+                <button class="cn-ghost is-danger" type="button" [disabled]="d.scenes.length <= 1" (click)="removeScene()">Quitar escena</button>
+              </div>
+            </fieldset>
+          }
+
+          <div class="cn-add" role="group" aria-label="Añadir escena">
+            <span class="cn-label">Añadir</span>
+            @for (k of addable; track k) {
+              <button class="cn-ghost" type="button" [disabled]="d.scenes.length >= 60" (click)="addScene(k)">{{ kindLabel[k] }}</button>
+            }
+          </div>
+
+          <fieldset class="cn-scene">
+            <legend>La película</legend>
+            <label class="cn-field">
+              <span>Título</span>
+              <input type="text" maxlength="80" [ngModel]="d.title" (ngModelChange)="patch({ title: $event })" />
+            </label>
+            <div class="cn-two">
+              <label class="cn-field">
+                <span>Estilo</span>
+                <select [ngModel]="d.style" (ngModelChange)="patch({ style: $event })">
+                  @for (s of styles; track s) {
+                    <option [ngValue]="s">{{ styleInfo[s].name }}</option>
+                  }
+                </select>
+              </label>
+              <label class="cn-field">
+                <span>Música</span>
+                <select [ngModel]="d.music" (ngModelChange)="patch({ music: $event })">
+                  @for (m of musics; track m) {
+                    <option [ngValue]="m">{{ musicLabel[m] }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <div class="cn-seg" role="radiogroup" aria-label="Formato">
+              @for (a of aspects; track a) {
+                <button type="button" role="radio" [class.is-on]="d.aspect === a" [attr.aria-checked]="d.aspect === a" (click)="patch({ aspect: a })">{{ a }}</button>
+              }
+            </div>
+            <p class="cn-lead">Música original de POP Cinema. El sonido de los vídeos no se incluye.</p>
+            @if (total() > maxTotal) {
+              <p class="cn-warn">La película pasa de 3 minutos. Acorta o quita escenas.</p>
+            }
+            <div class="cn-actions">
+              <button class="cn-btn" type="button" [disabled]="busy() || !canSave()" (click)="save()">Guardar cambios</button>
+              <button class="cn-ghost" type="button" [disabled]="busy()" (click)="regenerate()">Proponer otra vez</button>
+              <button class="cn-ghost is-danger" type="button" [disabled]="busy()" (click)="remove()">Borrar</button>
+            </div>
+          </fieldset>
+        } @else {
+          <p class="cn-lead cn-pad">
+            @if (!v.space_open) {
+              El espacio ya cerró: la película se puede ver y exportar, pero no cambiar.
+            } @else {
+              Esta película es de {{ project()?.author_name }}. Puedes verla y exportarla; sólo quien la hizo, o quien organiza el espacio, la cambia.
+            }
+          </p>
+        }
+
+        <!-- ─────────────── EXPORTAR ─────────────── -->
+        <fieldset class="cn-scene cn-export">
+          <legend>Llevártela</legend>
+          @if (!project()?.can_export) {
+            <p class="cn-warn">
+              No se puede exportar: {{ blockedTitles().join(', ') }}
+              {{ blockedTitles().length === 1 ? 'es de alguien que' : 'son de personas que' }} no permitió descargar. Quita esas escenas para exportarla.
+            </p>
+          } @else if (dirty()) {
+            <p class="cn-lead">Guarda los cambios para exportar exactamente lo que ves.</p>
+          } @else if (!recorder()) {
+            <p class="cn-warn">Este navegador no puede grabar vídeo. El cartel sí se puede guardar.</p>
+          } @else {
+            <div class="cn-two">
+              <div class="cn-seg" role="radiogroup" aria-label="Calidad">
+                <button type="button" role="radio" [class.is-on]="!light()" [attr.aria-checked]="!light()" (click)="light.set(false)">Normal</button>
+                <button type="button" role="radio" [class.is-on]="light()" [attr.aria-checked]="light()" (click)="light.set(true)">Ligera</button>
+              </div>
+              @if (d.music !== 'none') {
+                <label class="cn-check"><input type="checkbox" [checked]="withMusic()" (change)="withMusic.set(!withMusic())" /> Con música</label>
+              }
+            </div>
+            @if (progress() !== null) {
+              <div class="cn-progress" role="progressbar" aria-label="Grabando la película" [attr.aria-valuenow]="Math.round(progress()! * 100)" aria-valuemin="0" aria-valuemax="100">
+                <span [style.width.%]="progress()! * 100"></span>
+              </div>
+              <p class="cn-lead">Grabando en tiempo real ({{ clock(total()) }}). Deja esta pantalla abierta.</p>
+              <button class="cn-ghost" type="button" (click)="cancelExport()">Cancelar</button>
+            } @else {
+              <button class="cn-btn cn-btn--amber" type="button" (click)="exportVideo()">Grabar vídeo · {{ recorder()!.label }}</button>
+            }
+            @if (result(); as r) {
+              <p class="cn-lead">Lista: vídeo {{ r.format.label }}, {{ sizeLabel(r.blob.size) }}.</p>
+              <button class="cn-btn" type="button" (click)="shareResult()">Compartir o guardar</button>
+            }
+          }
+          <button class="cn-ghost" type="button" [disabled]="busy() || !project()?.can_export" (click)="exportPoster()">Cartel de la película (PNG)</button>
+        </fieldset>
+      </section>
+    }
+  }
+</div>

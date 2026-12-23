@@ -1,0 +1,163 @@
+<div class="scan">
+  <header class="ed-top">
+    <button class="ed-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" /></button
+    ><span class="ed-brand">POP<span>SPACE</span></span
+    ><span></span>
+  </header>
+
+  <main class="sc-body">
+    <div class="ed-kicker">Escanear</div>
+    <h1 class="ed-heading">Entra con un código QR</h1>
+
+    @switch (phase()) {
+      @case ('scanning') {
+        <div class="sc-viewer">
+          <video
+            #video
+            class="sc-video"
+            playsinline
+            muted
+            autoplay
+            aria-label="Vista de la cámara"
+          ></video>
+          <span class="sc-frame" aria-hidden="true"></span>
+          <div class="sc-tools">
+            @if (torchAvailable()) {
+              <button
+                class="sc-tool"
+                [class.on]="torchOn()"
+                [attr.aria-pressed]="torchOn()"
+                (click)="toggleTorch()"
+              >
+                <app-pop-icon name="torch" [size]="20" />{{ torchOn() ? 'Apagar luz' : 'Linterna' }}
+              </button>
+            }
+            <button class="sc-tool" (click)="stopCamera('idle')">Detener cámara</button>
+          </div>
+        </div>
+        <p class="sc-hint" role="status">
+          Apunta al código. Lo leemos solos, no hace falta tocar nada.
+        </p>
+      }
+
+      @case ('result') {
+        @if (result(); as r) {
+          <section class="sc-result" aria-live="polite">
+            @switch (r.kind) {
+              @case ('invite') {
+                <span class="sc-badge sc-badge--ok"
+                  ><app-pop-icon name="check" [size]="16" />Invitación de Popspace</span
+                >
+                <p class="sc-text">Antes de entrar verás a qué espacio te invitan.</p>
+                <button class="ed-primary" (click)="open()">
+                  Ver la invitación<app-pop-icon name="arrow" [size]="18" />
+                </button>
+              }
+              @case ('code') {
+                <span class="sc-badge sc-badge--ok"
+                  ><app-pop-icon name="check" [size]="16" />Código {{ r.code }}</span
+                >
+                <p class="sc-text">Te pediremos tu nombre antes de entrar.</p>
+                <button class="ed-primary" (click)="open()">
+                  Continuar<app-pop-icon name="arrow" [size]="18" />
+                </button>
+              }
+              @case ('external') {
+                <span class="sc-badge sc-badge--warn"
+                  ><app-pop-icon name="lock" [size]="16" />Este QR no es de Popspace</span
+                >
+                <p class="sc-text">
+                  Lleva a <strong>{{ r.host }}</strong
+                  >. No lo abrimos por ti: si confías en quien te lo dio, cópialo y ábrelo tú.
+                </p>
+                <code class="sc-raw">{{ r.url }}</code>
+                <button class="ed-secondary" (click)="copyResult()">
+                  <app-pop-icon name="copy" [size]="17" />{{
+                    copied() ? 'Copiado' : 'Copiar enlace'
+                  }}
+                </button>
+              }
+              @case ('text') {
+                <span class="sc-badge sc-badge--warn"
+                  ><app-pop-icon name="quote" [size]="16" />El QR contiene texto</span
+                >
+                <p class="sc-text">No es una invitación. Esto es lo que dice:</p>
+                <code class="sc-raw">{{ r.text }}</code>
+                <button class="ed-secondary" (click)="copyResult()">
+                  <app-pop-icon name="copy" [size]="17" />{{
+                    copied() ? 'Copiado' : 'Copiar texto'
+                  }}
+                </button>
+              }
+              @case ('empty') {
+                <span class="sc-badge sc-badge--warn">El código está vacío</span>
+              }
+            }
+            <button class="sc-link" (click)="again()">Escanear otro</button>
+          </section>
+        }
+      }
+
+      @default {
+        <section class="sc-start">
+          @if (supported() === false) {
+            <p class="sc-text">
+              Este navegador no lee códigos QR. Usa la cámara de tu teléfono para abrir el enlace, o
+              escribe el código abajo.
+            </p>
+          } @else if (phase() === 'denied') {
+            <p class="sc-text" role="alert">
+              No tenemos permiso para usar la cámara. Puedes darlo en los ajustes del navegador para
+              este sitio, elegir una foto del código o escribirlo.
+            </p>
+          } @else if (phase() === 'nocamera') {
+            <p class="sc-text" role="alert">
+              No encontramos una cámara disponible. Elige una foto del código o escríbelo.
+            </p>
+          } @else {
+            <p class="sc-text">
+              Usamos la cámara solo mientras escaneas y la apagamos al leer el código. Nada se abre
+              sin que lo confirmes.
+            </p>
+          }
+          @if (supported()) {
+            <button class="ed-primary" [disabled]="phase() === 'starting'" (click)="startCamera()">
+              <app-pop-icon name="camera" [size]="18" />{{
+                phase() === 'starting' ? 'Abriendo la cámara…' : 'Abrir la cámara'
+              }}
+            </button>
+            <label class="ed-secondary sc-file">
+              <app-pop-icon name="image" [size]="18" />Elegir una foto del código
+              <input type="file" accept="image/*" (change)="fromImage($event)" />
+            </label>
+          }
+        </section>
+      }
+    }
+
+    @if (note()) {
+      <p class="sc-note" role="alert">{{ note() }}</p>
+    }
+
+    @if (phase() !== 'result') {
+      <form class="sc-manual" (ngSubmit)="submitManual()">
+        <label for="scan-manual">¿No puedes escanear? Escribe el código o pega el enlace</label>
+        <div class="sc-manual-row">
+          <input
+            id="scan-manual"
+            name="manual"
+            [(ngModel)]="manual"
+            placeholder="ABC-123"
+            autocomplete="off"
+            autocapitalize="characters"
+            maxlength="2048"
+          />
+          <button class="sc-go" type="submit" aria-label="Continuar con el código">
+            <app-pop-icon name="arrow" [size]="18" />
+          </button>
+        </div>
+      </form>
+    }
+  </main>
+</div>

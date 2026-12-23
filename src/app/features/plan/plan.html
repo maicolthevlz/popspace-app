@@ -1,0 +1,261 @@
+<app-studio-tools />
+<div class="pv">
+  <header class="pv-top">
+    <button class="pv-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <span class="pv-title">
+      <span class="pv-title-main">Plan Vivo</span>
+      <span class="pv-title-sub">{{ headerSub() }}</span>
+    </span>
+    <span class="pv-top-right">
+      <span class="pv-faces">
+        @for (f of faces(); track f) {
+          <app-photo class="pv-face" frame="avatar" ratio="1" [src]="avatar(f)" [alt]="f" />
+        }
+        @if (rest() > 0) {
+          <span class="pv-face-rest">+{{ rest() }}</span>
+        }
+      </span>
+      <button class="pv-round" aria-label="Más opciones" (click)="studio.open('agenda')">
+        <app-pop-icon name="more" [size]="19" />
+      </button>
+    </span>
+  </header>
+
+  <!-- ══ DÍAS ══ -->
+  <nav class="pv-days">
+    @for (d of days(); track d.key) {
+      <button class="pv-day" [class.is-on]="day() === d.key" (click)="pickDay(d.key)">
+        <span class="pv-day-dow">{{ d.dow }}</span>
+        <span class="pv-day-date">{{ d.date }}</span>
+      </button>
+    }
+  </nav>
+
+  <!-- ══ AGENDA ══ -->
+  @if (view() === 'agenda') {
+    <h2 class="pv-date">{{ isToday() ? 'Hoy, ' : '' }}{{ longDate() }}</h2>
+
+    <div class="pv-line">
+      @for (a of activities(); track a.title) {
+        <article class="pv-item" [class]="'is-' + a.status">
+          <div class="pv-rail">
+            <span class="pv-time">{{ a.time }}</span>
+            @if (a.status === 'hecho') {
+              <span class="pv-dot pv-dot--done"
+                ><app-pop-icon name="check" [size]="10" [stroke]="3"
+              /></span>
+            } @else if (a.status === 'ahora') {
+              <span class="pv-dot pv-dot--now"></span>
+              <span class="pv-now-tag">Ahora</span>
+            } @else {
+              <span class="pv-dot"></span>
+            }
+          </div>
+
+          <button class="pv-card" (click)="openActivity(a)">
+            <span class="pv-card-text">
+              <span class="pv-card-head">
+                <app-pop-icon class="pv-card-ic" [name]="a.icon" [size]="16" />
+                <span class="pv-card-title">{{ a.title }}</span>
+                @if (a.badge && a.badge === 'Nuevo') {
+                  <span class="pv-badge pv-badge--new">Nuevo</span>
+                }
+              </span>
+              <span class="pv-card-place">{{ a.place }}</span>
+              @if (a.note) {
+                <span class="pv-card-note">{{ a.note }}</span>
+              }
+              <span class="pv-card-foot">
+                <span class="pv-card-faces">
+                  @for (f of peopleFaces(a.people); track f) {
+                    <app-photo
+                      class="pv-card-face"
+                      frame="avatar"
+                      ratio="1"
+                      [src]="avatar(f)"
+                      [alt]="f"
+                    />
+                  }
+                </span>
+                <span class="pv-card-people">
+                  {{ a.status === 'ahora' && a.badge ? a.badge : a.people + (api.connected() ? ' en el grupo' : ' personas') }}
+                </span>
+              </span>
+            </span>
+            <app-photo
+              class="pv-card-photo"
+              frame="card"
+              ratio="1"
+              [src]="a.photo"
+              [alt]="a.title"
+            />
+          </button>
+        </article>
+      }
+    </div>
+
+    @if (!api.connected()) {
+      <aside class="pv-change">
+        <span class="pv-change-head"
+          ><span class="pv-change-ic"><app-pop-icon name="bell" [size]="16" /></span
+          ><b class="pv-change-title">Cambio en tiempo real</b
+          ><span class="pv-change-when">Hace 5 min</span></span
+        >
+        <p class="pv-change-body">El paseo en lancha se adelantó a las 2:30 PM por buen clima.</p>
+        <button class="pv-change-more" (click)="pickDay('dom')">Ver detalles →</button>
+      </aside>
+    }
+    @if (api.connected() && change(); as c) {
+      <aside class="pv-change">
+        <span class="pv-change-head"
+          ><app-pop-icon name="bell" [size]="18" /><b>Cambio en tiempo real</b></span
+        >
+        <p class="pv-change-body">
+          {{ c.author }} actualizó {{ c.title }}. El nuevo horario es {{ c.time }}.
+        </p>
+        <button class="pv-change-more" (click)="studio.open('agenda')">Ver detalles →</button>
+      </aside>
+    }
+    @if (api.connected() && !activities().length) {
+      <p class="experience-empty">El primer plan empieza con una idea. Toca + para añadirla.</p>
+    }
+  }
+
+  <!-- ══ MAPA ══ -->
+  @if (view() === 'mapa' && api.connected()) {
+    <section class="pv-map" aria-label="Lugares de la agenda">
+      <div class="pv-map-foot">
+        <span class="pv-map-title">Lugares de la agenda</span>
+      </div>
+      @for (activity of activities(); track activity.id) {
+        @if (activity.place && activity.place.trim()) {
+          <div class="pv-map-foot">
+            <span class="pv-map-text">
+              <span class="pv-map-title">{{ activity.place }}</span>
+              <span class="pv-map-sub">{{ activity.time }} · {{ activity.title }}</span>
+            </span>
+          </div>
+        }
+      }
+      @if (!hasPlannedPlaces()) {
+        <p class="pv-map-foot">Aún no hay lugares en la agenda de este día.</p>
+      }
+    </section>
+  }
+
+  @if (view() === 'mapa' && !api.connected()) {
+    <section class="pv-map">
+      <div class="pv-map-canvas">
+        <svg
+          class="pv-map-route"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M52 20 L28 48 L66 52 L26 72"
+            fill="none"
+            stroke="#FF4A17"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-dasharray="3 3"
+          />
+        </svg>
+        @for (s of stops; track s.name) {
+          <button
+            class="pv-pin"
+            [style.top.%]="s.top"
+            [style.left.%]="s.left"
+            (click)="ui.flash(s.name.toUpperCase() + ' · ' + s.time)"
+          >
+            <span class="pv-pin-dot" [class]="'pv-pin-dot--' + s.kind"></span>
+            <span class="pv-pin-label">
+              <span class="pv-pin-name">{{ s.name }}</span>
+              <span class="pv-pin-time">{{ s.time }}</span>
+            </span>
+          </button>
+        }
+        <span class="pv-me" aria-label="Tu posición"></span>
+      </div>
+      <div class="pv-map-foot">
+        <span class="pv-map-text">
+          <span class="pv-map-title"><app-pop-icon name="car" [size]="15" /> Tu ruta de hoy</span>
+          <span class="pv-map-sub">3 paradas · 12 km</span>
+        </span>
+        <button class="pv-map-go" (click)="route1()">
+          Cómo llegar <app-pop-icon name="chev" [size]="13" />
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- ══ CHECKLIST ══ -->
+  @if (view() === 'checklist') {
+    <section class="pv-check">
+      <h2 class="hand-head pv-check-head">Recuerda</h2>
+      <button class="experience-secondary" (click)="studio.open('checklist')">
+        + Añadir a la lista
+      </button>
+      <p class="pv-check-count">{{ checkedCount() }} de {{ checklist().length }} listas</p>
+      @for (c of checklist(); track c.label; let i = $index) {
+        <button class="pv-check-row" (click)="toggleCheck(i)">
+          <span class="pv-check-box" [class.is-on]="c.done">
+            @if (c.done) {
+              <app-pop-icon name="check" [size]="12" [stroke]="2.8" />
+            }
+          </span>
+          <span class="pv-check-label" [class.is-done]="c.done">{{ c.label }}</span>
+        </button>
+      }
+    </section>
+  }
+
+  @if (!api.connected() && view() === 'agenda') {}
+
+  <!-- ══ AÑADIR AL INSTANTE ══ -->
+  @if (addOpen()) {
+    <div class="pv-add">
+      <p class="pv-add-head">Añade un plan al instante</p>
+      <div class="pv-add-row">
+        @for (q of quickAdd; track q.label) {
+          <button class="pv-add-btn" (click)="addKind(q.label)">
+            <span class="pv-add-ic" [style.background]="q.tint"
+              ><app-pop-icon [name]="q.icon" [size]="18"
+            /></span>
+            <span class="pv-add-label">{{ q.label }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ══ NAVEGACIÓN ══ -->
+  <nav class="pv-nav">
+    <button class="pv-nav-btn" [class.is-on]="view() === 'agenda'" (click)="setView('agenda')">
+      <app-pop-icon name="calendar" [size]="20" /><span>Agenda</span>
+    </button>
+    <button class="pv-nav-btn" [class.is-on]="view() === 'mapa'" (click)="setView('mapa')">
+      <app-pop-icon name="pin" [size]="20" /><span>Mapa</span>
+    </button>
+    <button
+      class="pv-plus"
+      [class.is-open]="addOpen()"
+      aria-label="Añadir un plan"
+      (click)="toggleAdd()"
+    >
+      <app-pop-icon name="plus" [size]="22" [stroke]="2.2" />
+    </button>
+    <button
+      class="pv-nav-btn"
+      [class.is-on]="view() === 'checklist'"
+      (click)="setView('checklist')"
+    >
+      <app-pop-icon name="checkbox" [size]="20" /><span>Checklist</span>
+    </button>
+    <button class="pv-nav-btn" (click)="studio.open('agenda')">
+      <app-pop-icon name="more" [size]="20" /><span>Más</span>
+    </button>
+  </nav>
+</div>

@@ -1,0 +1,420 @@
+<div class="mm">
+  <header class="mm-top">
+    <button class="mm-round" type="button" aria-label="Volver a la sala" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <div class="mm-brand">
+      <span class="mm-kicker">POP MEMORIES</span>
+      <h1 class="mm-title">Some moments<br /><em>deserve to stay.</em></h1>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="mm-note is-error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="mm-note is-ok" role="status">{{ notice() }}</p>
+  }
+
+  @if (loading() && !view()) {
+    <div class="mm-skeleton" aria-busy="true" aria-label="Cargando los recuerdos"></div>
+  } @else if (!api.connected()) {
+    <section class="mm-empty">
+      <h2>Abre un espacio para ver sus recuerdos</h2>
+      <p>POP Memories guarda lo que pasó dentro de un espacio real, con quienes estuvieron.</p>
+    </section>
+  } @else if (view(); as v) {
+    <nav class="mm-tabs" role="tablist" aria-label="Vistas de recuerdos">
+      <button type="button" role="tab" [class.is-on]="tab() === 'momentos'" [attr.aria-selected]="tab() === 'momentos'" (click)="setTab('momentos')">Momentos</button>
+      <button type="button" role="tab" [class.is-on]="tab() === 'destacados'" [attr.aria-selected]="tab() === 'destacados'" (click)="setTab('destacados')">Destacados</button>
+      <button type="button" role="tab" [class.is-on]="tab() === 'albumes'" [attr.aria-selected]="tab() === 'albumes'" (click)="setTab('albumes')">Álbumes</button>
+      <button type="button" role="tab" [class.is-on]="tab() === 'collage'" [attr.aria-selected]="tab() === 'collage'" (click)="setTab('collage')">Collage</button>
+    </nav>
+
+    <!-- ─────────────── MOMENTOS ─────────────── -->
+    @if (tab() === 'momentos') {
+      @if (v.suggestions.length) {
+        <section class="mm-strip" aria-labelledby="mm-sug-h">
+          <h2 id="mm-sug-h" class="mm-h">Del espacio, listo para guardar</h2>
+          <ul class="mm-sug">
+            @for (s of v.suggestions; track s.source + s.source_ref) {
+              <li>
+                <button type="button" class="mm-sug-card" (click)="newCard(s)">
+                  @if (s.has_photo) {
+                    <img alt="" [appBlobSrc]="suggestionPhoto(s)" />
+                  } @else {
+                    <span class="mm-sug-src">{{ sourceLabel[s.source] }}</span>
+                  }
+                  <strong>{{ s.title }}</strong>
+                  <span>Guardar como recuerdo</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <button type="button" class="mm-btn mm-wide" [disabled]="busy()" (click)="newCard()">
+        <app-pop-icon name="plus" [size]="16" /> Escribir un recuerdo
+      </button>
+
+      @if (!v.cards.length) {
+        <section class="mm-empty">
+          <app-pop-icon name="memories" [size]="30" />
+          <h2>Aún no hay recuerdos</h2>
+          <p>Guarda una foto, un lugar o una frase que valga la pena. Nada entra aquí sin que alguien lo elija.</p>
+        </section>
+      }
+
+      @for (d of days(); track d.day) {
+        <section class="mm-day">
+          <h2 class="mm-stamp">{{ dayLabel(d.day) }}</h2>
+          <div class="mm-board">
+            @for (c of d.cards; track c.id; let i = $index) {
+              <button type="button" class="mm-card" [class]="'is-' + c.style" [style.--tilt.deg]="tilt(i)" (click)="open(c)" [attr.aria-label]="'Abrir recuerdo ' + c.title">
+                @if (c.media === 'photo') {
+                  <img alt="" [appBlobSrc]="mediaPath(c)" />
+                } @else if (c.media === 'video') {
+                  <span class="mm-play"><app-pop-icon name="play" [size]="22" /> Vídeo</span>
+                }
+                <strong class="mm-card-t">{{ c.title }}</strong>
+                @if (c.body) {
+                  <span class="mm-card-b">{{ c.body }}</span>
+                }
+                <span class="mm-meta">
+                  {{ timeLabel(c.happened_at) }}
+                  @if (c.place_name) { · {{ c.place_name }} }
+                  · {{ c.author_name }}
+                </span>
+                @if (c.highlighted || c.favorites || c.comments.length) {
+                  <span class="mm-chips">
+                    @if (c.highlighted) { <span>★ Destacado</span> }
+                    @if (c.favorites) { <span>♥ {{ c.favorites }}</span> }
+                    @if (c.comments.length) { <span>{{ c.comments.length }} comentario{{ c.comments.length === 1 ? '' : 's' }}</span> }
+                  </span>
+                }
+              </button>
+            }
+          </div>
+        </section>
+      }
+    }
+
+    <!-- ─────────────── DESTACADOS ─────────────── -->
+    @if (tab() === 'destacados') {
+      @if (highlights().length) {
+        <p class="mm-cross">
+          <span>Lo destacado puede ser una película.</span>
+          <button type="button" (click)="toCinema()">Abrir POP Cinema</button>
+        </p>
+      }
+      @if (!highlights().length) {
+        <section class="mm-empty">
+          <h2>Nada destacado todavía</h2>
+          <p>Aquí suben los recuerdos que el grupo marca como favoritos, comenta o reacciona, y los que elige quien organiza.</p>
+        </section>
+      }
+      <ol class="mm-hl">
+        @for (h of highlights(); track h.card.id) {
+          <li>
+            <button type="button" class="mm-hl-row" (click)="open(h.card)">
+              @if (h.card.media === 'photo') {
+                <img alt="" [appBlobSrc]="mediaPath(h.card)" />
+              }
+              <span>
+                <strong>{{ h.card.title }}</strong>
+                <small>{{ h.reasons.join(' · ') }}</small>
+              </span>
+            </button>
+          </li>
+        }
+      </ol>
+    }
+
+    <!-- ─────────────── ÁLBUMES ─────────────── -->
+    @if (tab() === 'albumes') {
+      <button type="button" class="mm-btn mm-wide" [disabled]="busy() || !v.cards.length" (click)="newAlbum()">
+        <app-pop-icon name="albums" [size]="16" /> Nuevo álbum
+      </button>
+      @if (!v.albums.length) {
+        <section class="mm-empty">
+          <h2>Sin álbumes</h2>
+          <p>Un álbum agrupa recuerdos sin copiarlos: si alguien edita uno, el álbum lo ve al momento.</p>
+        </section>
+      }
+      @for (a of v.albums; track a.id) {
+        <article class="mm-album">
+          <button type="button" class="mm-album-head" [attr.aria-expanded]="albumOpen() === a.id" (click)="albumOpen.set(albumOpen() === a.id ? null : a.id)">
+            @if (a.cover_card_id && cardById().get(a.cover_card_id); as cover) {
+              @if (cover.media === 'photo') { <img alt="" [appBlobSrc]="mediaPath(cover)" /> }
+            }
+            <span>
+              <strong>{{ a.title }}</strong>
+              <small>{{ a.card_ids.length }} recuerdo{{ a.card_ids.length === 1 ? '' : 's' }} · {{ a.author_name }}</small>
+            </span>
+          </button>
+          @if (albumOpen() === a.id) {
+            @if (a.description) { <p class="mm-album-d">{{ a.description }}</p> }
+            <ol class="mm-album-list">
+              @for (id of a.card_ids; track id; let i = $index) {
+                @if (cardById().get(id); as c) {
+                  <li>
+                    <button type="button" class="mm-link" (click)="open(c)">{{ c.title }}</button>
+                    @if (a.can_edit) {
+                      <span class="mm-row">
+                        <button type="button" class="mm-mini" [disabled]="busy() || i === 0" aria-label="Subir" (click)="moveInAlbum(a, i, -1)">↑</button>
+                        <button type="button" class="mm-mini" [disabled]="busy() || i === a.card_ids.length - 1" aria-label="Bajar" (click)="moveInAlbum(a, i, 1)">↓</button>
+                        <button type="button" class="mm-mini" [disabled]="busy()" aria-label="Quitar del álbum" (click)="removeFromAlbum(a, id)">✕</button>
+                      </span>
+                    }
+                  </li>
+                }
+              }
+            </ol>
+            <div class="mm-row">
+              <button type="button" class="mm-mini" [disabled]="busy()" (click)="exportZip(a.id)">
+                <app-pop-icon name="download" [size]="14" /> Descargar
+              </button>
+              @if (a.can_edit) {
+                <button type="button" class="mm-mini" [disabled]="busy()" (click)="editAlbum(a)">Editar</button>
+                <button type="button" class="mm-mini is-danger" [disabled]="busy()" (click)="deleteAlbum(a)">Borrar</button>
+              }
+            </div>
+          }
+        </article>
+      }
+      @if (v.cards.length) {
+        <button type="button" class="mm-ghost mm-wide" [disabled]="busy()" (click)="exportZip()">
+          Descargar todos los recuerdos que puedo guardar
+        </button>
+        <p class="mm-fine">La descarga incluye sólo lo que cada autor permite guardar, y lo propio.</p>
+      }
+    }
+
+    <!-- ─────────────── COLLAGE ─────────────── -->
+    @if (tab() === 'collage') {
+      @if (!collageable().length) {
+        <section class="mm-empty">
+          <h2>Faltan fotos para un collage</h2>
+          <p>Guarda fotos como recuerdos. Sólo entran las que su autor deja descargar.</p>
+        </section>
+      } @else {
+        <section class="mm-studio">
+          <h2 class="mm-h">Elige hasta 9 fotos</h2>
+          <ul class="mm-pick">
+            @for (c of collageable(); track c.id) {
+              <li>
+                <button type="button" [class.is-on]="collagePick().includes(c.id)" [attr.aria-pressed]="collagePick().includes(c.id)" [attr.aria-label]="c.title" (click)="toggleCollage(c.id)">
+                  <img alt="" [appBlobSrc]="mediaPath(c)" />
+                  @if (collagePick().includes(c.id)) { <span class="mm-n">{{ collagePick().indexOf(c.id) + 1 }}</span> }
+                </button>
+              </li>
+            }
+          </ul>
+
+          @if (collagePick().length) {
+            <div class="mm-seg" role="group" aria-label="Formato">
+              @for (f of formats; track f) {
+                <button type="button" [class.is-on]="cFormat() === f" [attr.aria-pressed]="cFormat() === f" (click)="setCollage('format', f)">{{ f }}</button>
+              }
+            </div>
+            <div class="mm-seg" role="group" aria-label="Tono">
+              @for (t of themes; track t) {
+                <button type="button" [class.is-on]="cTheme() === t" [attr.aria-pressed]="cTheme() === t" (click)="setCollage('theme', t)">{{ t }}</button>
+              }
+            </div>
+            <label class="mm-field">
+              <span>Título</span>
+              <input type="text" maxlength="60" [placeholder]="v.space_title" [ngModel]="cTitle()" (ngModelChange)="cTitle.set($event)" (change)="renderPreview()" />
+            </label>
+            @if (variants() > 1) {
+              <button type="button" class="mm-ghost" (click)="setCollage('variant', (cVariant() + 1) % variants())">Otra composición</button>
+            }
+            <canvas #preview class="mm-preview" [class]="'is-f' + cFormat().replace(':', '-')" role="img" aria-label="Vista previa del collage"></canvas>
+            <div class="mm-row mm-end">
+              <button type="button" class="mm-ghost" [disabled]="rendering()" (click)="exportCollage('image/jpeg')">JPG</button>
+              <button type="button" class="mm-btn" [disabled]="rendering()" (click)="exportCollage('image/png')">
+                {{ rendering() ? 'Creando…' : 'Guardar en alta (PNG)' }}
+              </button>
+            </div>
+          }
+        </section>
+      }
+    }
+
+    <!-- ─────────────── DETALLE ─────────────── -->
+    @if (opened(); as c) {
+      <div class="mm-veil" (click)="openId.set(null)" aria-hidden="true"></div>
+      <section class="mm-sheet" role="dialog" popDialog (dismiss)="openId.set(null)" aria-modal="true" aria-labelledby="mm-det-h">
+        @if (c.media === 'photo') {
+          <img class="mm-det-media" alt="" [appBlobSrc]="mediaPath(c)" />
+        } @else if (c.media === 'video') {
+          <video class="mm-det-media" controls playsinline preload="metadata" [appBlobSrc]="mediaPath(c)"></video>
+        }
+        <h2 id="mm-det-h" class="mm-det-t">{{ c.title }}</h2>
+        <p class="mm-meta">
+          {{ longLabel(c.happened_at) }}
+          @if (c.place_name) { · {{ c.place_name }} } · {{ sourceLabel[c.source] }} · {{ c.author_name }}
+        </p>
+        @if (c.body) { <p class="mm-det-b">{{ c.body }}</p> }
+        @if (c.people.length) {
+          <p class="mm-fine">Con {{ c.people.map((p) => p.name).join(', ') }}</p>
+        }
+
+        <div class="mm-react" role="group" aria-label="Reacciones">
+          @for (r of reactionList(c); track r.emoji) {
+            <button type="button" [class.is-on]="c.my_reaction === r.emoji" [attr.aria-pressed]="c.my_reaction === r.emoji" [disabled]="busy()" (click)="react(c, c.my_reaction === r.emoji ? null : r.emoji)">
+              {{ r.emoji }} @if (r.n) { <small>{{ r.n }}</small> }
+            </button>
+          }
+          <button type="button" class="mm-fav" [class.is-on]="c.favorite" [attr.aria-pressed]="c.favorite" [disabled]="busy()" (click)="toggleFavorite(c)">
+            {{ c.favorite ? '♥ Favorito' : '♡ Favorito' }}
+          </button>
+        </div>
+
+        <h3 class="mm-h">Comentarios</h3>
+        <ul class="mm-comments">
+          @for (m of c.comments; track m.id) {
+            <li>
+              <strong>{{ m.name }}</strong> {{ m.body }}
+              @if (m.can_delete) {
+                <button type="button" class="mm-x" aria-label="Borrar comentario" [disabled]="busy()" (click)="deleteComment(m.id)">✕</button>
+              }
+            </li>
+          } @empty {
+            <li class="mm-fine">Sin comentarios todavía.</li>
+          }
+        </ul>
+        <form class="mm-row" (submit)="$event.preventDefault(); sendComment(c)">
+          <input class="mm-grow mm-input" type="text" maxlength="300" aria-label="Escribe un comentario" placeholder="Escribe un comentario" [ngModel]="commentText()" (ngModelChange)="commentText.set($event)" name="comment" />
+          <button type="submit" class="mm-mini" [disabled]="busy() || !commentText().trim()">Enviar</button>
+        </form>
+
+        @if (v.albums.length) {
+          <h3 class="mm-h">Añadir a un álbum</h3>
+          <div class="mm-row">
+            @for (a of v.albums; track a.id) {
+              @if (a.can_edit) {
+                <button type="button" class="mm-mini" [disabled]="busy() || a.card_ids.includes(c.id)" (click)="addToAlbum(c, a)">
+                  {{ a.card_ids.includes(c.id) ? '✓ ' : '' }}{{ a.title }}
+                </button>
+              }
+            }
+          </div>
+        }
+
+        <div class="mm-row mm-end">
+          @if (v.is_staff) {
+            <button type="button" class="mm-mini" [disabled]="busy()" (click)="toggleHighlight(c)">{{ c.highlighted ? 'Quitar destacado' : 'Destacar' }}</button>
+          }
+          @if (c.author_id === myId() && c.media !== 'photo') {
+            <span class="mm-mini">
+              {{ c.media === 'video' ? 'Cambiar vídeo' : 'Subir vídeo' }}
+              <input class="mm-file" type="file" accept="video/mp4,video/quicktime,video/webm" aria-label="Elegir vídeo" (change)="attachVideo(c, $event)" />
+            </span>
+          }
+          @if (c.can_edit) {
+            <button type="button" class="mm-mini" [disabled]="busy()" (click)="editCard(c)">Editar</button>
+            <button type="button" class="mm-mini is-danger" [disabled]="busy()" (click)="deleteCard(c)">Quitar</button>
+          }
+          <button type="button" class="mm-btn" (click)="openId.set(null)">Cerrar</button>
+        </div>
+      </section>
+    }
+
+    <!-- ─────────────── CREAR / EDITAR ─────────────── -->
+    @if (sheet() === 'card') {
+      <div class="mm-veil" (click)="sheet.set(null)" aria-hidden="true"></div>
+      <section class="mm-sheet" role="dialog" popDialog (dismiss)="sheet.set(null)" aria-modal="true" aria-labelledby="mm-card-h">
+        <h2 id="mm-card-h" class="mm-det-t">{{ editing() ? 'Editar recuerdo' : 'Guardar un recuerdo' }}</h2>
+        @if (from(); as s) {
+          <p class="mm-fine">Desde {{ sourceLabel[s.source] }}: se enlaza, no se copia.@if (!s.date_exact) { La hora es aproximada, ajústala si quieres. }</p>
+        }
+        <label class="mm-field">
+          <span>Título</span>
+          <input type="text" maxlength="120" required [ngModel]="fTitle()" (ngModelChange)="fTitle.set($event)" />
+        </label>
+        <label class="mm-field">
+          <span>Lo que pasó</span>
+          <textarea rows="3" maxlength="1000" [ngModel]="fBody()" (ngModelChange)="fBody.set($event)"></textarea>
+        </label>
+        <div class="mm-row">
+          <label class="mm-field mm-grow">
+            <span>Cuándo</span>
+            <input type="datetime-local" [ngModel]="fWhen()" (ngModelChange)="fWhen.set($event)" />
+          </label>
+          @if (v.places.length) {
+            <label class="mm-field mm-grow">
+              <span>Dónde</span>
+              <select [ngModel]="fPlace()" (ngModelChange)="fPlace.set($event)">
+                <option value="">Sin lugar</option>
+                @for (p of v.places; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+              </select>
+            </label>
+          }
+        </div>
+        <fieldset class="mm-field">
+          <legend>Con quién</legend>
+          <div class="mm-row">
+            @for (m of v.members; track m.id) {
+              <button type="button" class="mm-chip" [class.is-on]="fPeople().has(m.id)" [attr.aria-pressed]="fPeople().has(m.id)" (click)="togglePerson(m.id)">{{ m.name }}</button>
+            }
+          </div>
+        </fieldset>
+        <div class="mm-seg" role="group" aria-label="Estilo de la tarjeta">
+          @for (st of styles; track st) {
+            <button type="button" [class.is-on]="fStyle() === st" [attr.aria-pressed]="fStyle() === st" (click)="fStyle.set(st)">{{ styleLabel[st] }}</button>
+          }
+        </div>
+        @if (!editing() || editing()!.author_id === myId()) {
+          <label class="mm-check">
+            <input type="checkbox" [ngModel]="fDownload()" (ngModelChange)="fDownload.set($event)" />
+            <span>Los demás pueden descargar la foto o el vídeo</span>
+          </label>
+        }
+        @if (!editing() && !from()) {
+          <label class="mm-field">
+            <span>Vídeo corto (opcional, MP4, MOV o WebM, hasta 25 MB)</span>
+            <input type="file" accept="video/mp4,video/quicktime,video/webm" (change)="pickVideo($event)" />
+          </label>
+        }
+        <div class="mm-row mm-end">
+          <button type="button" class="mm-ghost" (click)="sheet.set(null)">Cancelar</button>
+          <button type="button" class="mm-btn" [disabled]="busy() || !fTitle().trim()" (click)="saveCard()">Guardar</button>
+        </div>
+      </section>
+    }
+
+    @if (sheet() === 'album') {
+      <div class="mm-veil" (click)="sheet.set(null)" aria-hidden="true"></div>
+      <section class="mm-sheet" role="dialog" popDialog (dismiss)="sheet.set(null)" aria-modal="true" aria-labelledby="mm-alb-h">
+        <h2 id="mm-alb-h" class="mm-det-t">{{ aEditing() ? 'Editar álbum' : 'Nuevo álbum' }}</h2>
+        <label class="mm-field">
+          <span>Nombre</span>
+          <input type="text" maxlength="80" [ngModel]="aTitle()" (ngModelChange)="aTitle.set($event)" />
+        </label>
+        <label class="mm-field">
+          <span>Descripción</span>
+          <textarea rows="2" maxlength="300" [ngModel]="aDesc()" (ngModelChange)="aDesc.set($event)"></textarea>
+        </label>
+        <fieldset class="mm-field">
+          <legend>Recuerdos ({{ aCards().length }})</legend>
+          <ul class="mm-checklist">
+            @for (c of v.cards; track c.id) {
+              <li>
+                <label class="mm-check">
+                  <input type="checkbox" [checked]="aCards().includes(c.id)" (change)="toggleAlbumCard(c.id)" />
+                  <span>{{ c.title }}</span>
+                </label>
+              </li>
+            }
+          </ul>
+        </fieldset>
+        <div class="mm-row mm-end">
+          <button type="button" class="mm-ghost" (click)="sheet.set(null)">Cancelar</button>
+          <button type="button" class="mm-btn" [disabled]="busy() || !aTitle().trim()" (click)="saveAlbum()">Guardar álbum</button>
+        </div>
+      </section>
+    }
+  }
+</div>

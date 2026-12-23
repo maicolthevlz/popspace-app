@@ -1,0 +1,212 @@
+<app-experience-tools />
+<div class="decision-room">
+  <header class="ds-top">
+    <button aria-label="Volver" (click)="overview()">
+      <app-pop-icon name="arrowLeft" [size]="21" />
+    </button>
+    <h1>{{ view() === 'poll' ? 'Poll' : view() === 'ready' ? 'Ready Check' : 'Decision Room' }}</h1>
+    <button aria-label="Nueva encuesta" (click)="studio.live.open('poll')">
+      <app-pop-icon name="more" [size]="21" />
+    </button>
+  </header>
+  @if (view() === 'overview') {
+    <section class="ds-space">
+      <app-photo [src]="cover" frame="avatar" ratio="1" alt="Guatapé" /><span
+        ><b>{{ state.name() }} 🌴</b
+        ><small
+          >{{ api.connected() ? api.members().length : 8 }} miembros ·
+          {{ api.connected() ? studio.data().polls.length : 5 }} decisiones</small
+        ></span
+      ><button aria-label="Configurar encuesta" (click)="studio.live.open('poll')">
+        <app-pop-icon name="sliders" [size]="20" />
+      </button>
+    </section>
+    <nav class="ds-tabs">
+      @for (tab of ['Todas', 'Pendientes', 'Resueltas']; track tab) {
+        <button [class.is-on]="filter() === tab" (click)="filter.set(tab)">
+          {{ tab }}
+          @if (tab !== 'Todas') {
+            <b>{{ decisionCount(tab) }}</b>
+          }
+        </button>
+      }
+    </nav>
+    @if (poll(); as p) {
+      @if (
+        filter() === 'Todas' ||
+        (filter() === 'Pendientes' && !p.closed) ||
+        (filter() === 'Resueltas' && p.closed) ||
+        (!api.connected() && filter() !== 'Pendientes')
+      ) {
+        <button class="ds-result" (click)="openPolls()">
+          <span class="ds-decision"
+            >{{ p.closed || !api.connected() ? '¡DECISIÓN TOMADA!' : 'DECIDAMOS JUNTOS' }}
+            <app-pop-icon name="star4" [size]="14" /></span
+          >
+          <h2>{{ p.question }}</h2>
+          <div class="ds-result-body">
+            <app-photo [src]="photos.kayak" frame="card" ratio="1" alt="Kayak en la represa" /><span
+              ><b>{{ p.options[winning()] }}</b
+              ><span class="ds-result-meter"
+                ><i [style.width.%]="percent(p.counts[winning()], p.total)"></i></span
+              ><span class="ds-result-voters">
+                @for (n of ['Mariana', 'Santi', 'Camila']; track n) {
+                  <app-photo [src]="avatar(n)" frame="avatar" ratio="1" [alt]="n" />
+                }
+                <small
+                  >{{ p.counts[winning()] }} de
+                  {{ api.connected() ? api.members().length : 8 }} votos</small
+                ></span
+              ></span
+            ><strong>{{ percent(p.counts[winning()], p.total) }}%</strong>
+          </div>
+        </button>
+      }
+    } @else {
+      <button class="ds-empty" (click)="studio.live.open('poll')">
+        <app-pop-icon name="poll" [size]="28" />
+        <h2>La próxima decisión empieza aquí</h2>
+        <span>Crear una encuesta →</span>
+      </button>
+    }
+    <header class="ds-section-top">
+      <h2><app-pop-icon name="check" [size]="21" />Ready Check</h2>
+      <button (click)="view.set('ready')">Ver todos »</button>
+    </header>
+    <section class="ds-ready">
+      <h3>{{ live()?.question || '¿Quién está listo para el kayak?' }}</h3>
+      <div class="ds-ready-faces">
+        @for (p of readyPeople().slice(0, 6); track p.name) {
+          <span
+            ><app-photo [src]="avatar(p.name)" frame="avatar" ratio="1" [alt]="p.name" />
+            @if (p.answer === 'listo') {
+              <i><app-pop-icon name="check" [size]="12" /></i>
+            }
+          </span>
+        }
+      </div>
+      <div class="ds-ready-progress">
+        <span
+          >{{ live()?.voted ?? (api.connected() ? 0 : 7) }} de
+          {{ api.connected() ? api.members().length : 8 }} listos</span
+        ><b><i [style.width.%]="live()?.pct ?? 87"></i></b>
+      </div>
+      <button class="ds-black" (click)="live() ? vote('listo') : view.set('ready')">
+        ¡Listo! <app-pop-icon name="check" [size]="18" />
+      </button>
+    </section>
+    <h2 class="ds-section-title"><app-pop-icon name="bolt" [size]="22" />Decisiones rápidas</h2>
+    <div class="ds-quick">
+      @for (q of quickQuestions; track q.title) {
+        <button (click)="quick(q.title)">
+          <app-pop-icon [name]="q.icon" [size]="25" /><b>{{ q.title }}</b
+          ><small>{{ q.sub }}</small>
+        </button>
+      }
+    </div>
+    <h2 class="ds-section-title">
+      <app-pop-icon name="clock" [size]="21" />Historial de decisiones
+    </h2>
+    @for (p of studio.data().polls; track p.id) {
+      @if (p.closed) {
+        <article class="ds-history">
+          <span><app-pop-icon name="check" [size]="16" /></span>
+          <div>
+            <b>{{ p.question }}</b
+            ><small>{{ winnerLabel(p.options, p.counts) }}</small>
+          </div>
+          <small>{{ p.total }} votos</small>
+        </article>
+      }
+    }
+    @for (h of api.connected() ? history() : demoHistory; track h.question) {
+      <article class="ds-history">
+        <span><app-pop-icon name="check" [size]="16" /></span>
+        <div>
+          <b>{{ h.question }}</b
+          ><small>{{ h.yes }} de {{ h.total }} dijeron que sí</small>
+        </div>
+        <small>{{ h.when }}</small>
+      </article>
+    }
+    @if (api.isHost()) {
+      <button class="experience-secondary" (click)="studio.live.open('poll')">
+        + Crear una encuesta
+      </button>
+    }
+  }
+  @if (view() === 'poll') {
+    @if (poll(); as p) {
+      <div class="ds-poll">
+        <h2><app-pop-icon name="poll" [size]="28" />Poll</h2>
+        <h1>{{ p.question }}</h1>
+        <span class="ds-result-voters">
+          @for (n of ['Mariana', 'Santi', 'Camila']; track n) {
+            <app-photo [src]="avatar(n)" frame="avatar" ratio="1" [alt]="n" />
+          }
+          <small>{{ api.connected() ? api.members().length : 8 }} personas</small></span
+        >
+        @for (option of p.options; track option; let i = $index) {
+          <button
+            class="ds-poll-option"
+            [class.is-winning]="winning() === i"
+            [class.is-selected]="p.mine === i"
+            [disabled]="p.closed || studio.live.busy()"
+            (click)="pollVote(i)"
+          >
+            <app-photo
+              [src]="i === 0 ? photos.kayak : i === 1 ? photos.town : photos.sunset"
+              frame="card"
+              ratio="1"
+              [alt]="option"
+            /><span
+              ><b>{{ option }}</b
+              ><span class="ds-result-meter"
+                ><i [style.width.%]="percent(p.counts[i], p.total)"></i></span
+              ><small>{{ p.counts[i] }} votos</small></span
+            ><strong>{{ percent(p.counts[i], p.total) }}%</strong>
+          </button>
+        }
+        @if (api.isHost() && !p.closed) {
+          <button class="ds-black" (click)="studio.live.act('/poll/close', {})">
+            Cerrar votación y decidir
+          </button>
+        }
+        <button class="ds-again" (click)="studio.live.open('poll')">↻ Nueva votación</button>
+      </div>
+    }
+  }
+  @if (view() === 'ready') {
+    <section class="ds-ready-page">
+      <app-photo [src]="photos.kayak" frame="card" ratio="16 / 9" alt="Plan en kayak" />
+      <h2>{{ live()?.question || '¿Quién está listo?' }}</h2>
+      <p>Plan: Kayak en la represa</p>
+      @for (p of readyPeople(); track p.name) {
+        <article class="ds-person">
+          <app-photo [src]="avatar(p.name)" frame="avatar" ratio="1" [alt]="p.name" /><b>{{
+            p.name
+          }}</b
+          ><span [class.is-ready]="p.answer === 'listo'">{{
+            p.answer === 'listo' ? '✓ ¡Listo!' : p.answer === 'falta' ? '? Tal vez' : '◯ Aún no'
+          }}</span>
+        </article>
+      }
+      @if (live()) {
+        <div class="ds-ready-options">
+          @for (o of options; track o.key) {
+            <button [disabled]="!!live()?.mine" (click)="vote(o.key)">{{ o.label }}</button>
+          }
+        </div>
+      }
+      @if (canAsk() || !api.connected()) {
+        <label class="ds-question-label"
+          >Pregunta para el grupo<input
+            class="experience-input"
+            [ngModel]="draft()"
+            (ngModelChange)="draft.set($event)"
+            placeholder="¿Quién está listo para el kayak?" /></label
+        ><button class="ds-black" [disabled]="busy()" (click)="ask()">Abrir Ready Check</button>
+      }
+    </section>
+  }
+</div>

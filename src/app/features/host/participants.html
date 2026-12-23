@@ -1,0 +1,97 @@
+<div class="pt">
+
+  <header class="pt-top">
+    <button class="pt-back" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="chevLeft" [size]="20" />
+    </button>
+    <h1 class="pt-head">Participantes ({{ counts().todos }})</h1>
+  </header>
+
+  <!-- ══ FILTROS ══ -->
+  <nav class="pt-chips">
+    <button class="pt-chip" [class.is-on]="filter() === 'todos'" (click)="filter.set('todos')">
+      Todos ({{ counts().todos }})
+    </button>
+    <button class="pt-chip" [class.is-on]="filter() === 'pendientes'" (click)="filter.set('pendientes')">
+      Pendientes ({{ counts().pendientes }})
+    </button>
+    <button class="pt-chip" [class.is-on]="filter() === 'invitados'" (click)="filter.set('invitados')">
+      Invitados
+    </button>
+  </nav>
+
+  <!-- ══ BÚSQUEDA ══ -->
+  <div class="pt-search-row">
+    <label class="pt-search">
+      <app-pop-icon class="pt-search-ic" name="search" [size]="16" />
+      <input
+        type="search"
+        class="pt-search-input"
+        placeholder="Buscar participantes…"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+        aria-label="Buscar participantes"
+      />
+    </label>
+    <button class="pt-add" aria-label="Invitar personas" (click)="invite()">
+      <app-pop-icon name="plus" [size]="19" [stroke]="2.2" />
+    </button>
+  </div>
+
+  <!-- ══ FILAS ══ -->
+  <div class="pt-list">
+    @for (r of rows(); track r.id) {
+      <article class="pt-row" [class.is-me]="r.isMe">
+        <span class="pt-face-wrap">
+          <app-photo class="pt-face" frame="avatar" ratio="1" [src]="r.photo" [alt]="r.name" />
+          @if (r.online) { <i class="pt-live" title="En línea"></i> }
+        </span>
+
+        <span class="pt-text">
+          <span class="pt-name">
+            @if (r.roleKey === 'host') { <app-pop-icon class="pt-crown" name="crown" [size]="13" /> }
+            {{ r.isMe ? 'Tú (' + r.roleLabel + ')' : r.name }}
+          </span>
+          <span class="pt-since">{{ r.since }}</span>
+        </span>
+
+        <span class="pt-role-wrap">
+          <button
+            class="pt-role"
+            [class.pt-role--host]="r.roleKey !== 'guest'"
+            [disabled]="r.isMe || !amHost()"
+            (click)="toggleMenu(r)"
+          >{{ r.roleLabel }} <app-pop-icon class="pt-caret" name="caret" [size]="12" /></button>
+
+          @if (openMenu() === r.id) {
+            <div class="pt-menu" role="menu">
+              @if (r.roleKey === 'guest') {
+                <button role="menuitem" (click)="promote(r)">
+                  <app-pop-icon name="star" [size]="14" /> Hacer coanfitrión
+                </button>
+              }
+              <button role="menuitem" (click)="makeHost(r)">
+                <app-pop-icon name="crown" [size]="14" /> Pasar el anfitrión
+              </button>
+              <button role="menuitem" class="is-danger" (click)="remove(r)">
+                <app-pop-icon name="exit" [size]="14" /> Retirar acceso
+              </button>
+            </div>
+          }
+        </span>
+      </article>
+    }
+
+    @if (rows().length === 0) {
+      <p class="pt-empty">Nadie coincide con esa búsqueda.</p>
+    }
+  </div>
+
+  <button class="pt-invite" (click)="invite()">
+    <app-pop-icon name="person" [size]="17" /> Invitar más personas
+  </button>
+
+  @if (!api.connected()) {
+    <p class="pt-demo">CONTENIDO DE DEMOSTRACIÓN · LOS ROLES SON REALES EN UN ESPACIO CREADO</p>
+  }
+</div>

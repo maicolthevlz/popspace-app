@@ -1,0 +1,265 @@
+<app-experience-tools />
+@if (live.error()) {
+  <p class="experience-live-error" role="status">{{ live.error() }}</p>
+}
+<div class="pc">
+  <header class="pc-top">
+    <button class="pc-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <h1 class="pc-head">Popcápsula</h1>
+    <button class="pc-round" aria-label="Más opciones" (click)="share()">
+      <app-pop-icon name="more" [size]="19" />
+    </button>
+  </header>
+
+  <div class="pc-body">
+    <!-- ══ HERO ══ -->
+    <section class="pc-hero">
+      <app-photo
+        class="pc-hero-photo"
+        frame="card"
+        ratio="4 / 3"
+        [src]="hero"
+        alt="El grupo al atardecer"
+      />
+      <div class="pc-hero-veil"></div>
+      <div class="pc-hero-text">
+        <h2 class="hand-title pc-hero-title">Nuestra<br />Popcápsula</h2>
+        <p class="pc-hero-sub">
+          Recuerdos, mensajes y sorpresas que se abrirán juntos más adelante.
+        </p>
+      </div>
+    </section>
+
+    <!-- ══ CUÁNDO SE ABRE ══ -->
+    <section class="pc-when">
+      <span class="pc-when-cell">
+        <app-pop-icon name="calendar" [size]="17" />
+        <span class="pc-when-text">
+          <span class="pc-when-label">Se abrirá el</span>
+          <span class="pc-when-value">{{
+            api.connected() && !live.data().capsule ? 'Elige el momento' : openDate()
+          }}</span>
+        </span>
+      </span>
+      <span class="pc-when-rule"></span>
+      <span class="pc-when-cell">
+        <app-pop-icon name="clock" [size]="17" />
+        <span class="pc-when-text">
+          <span class="pc-when-label">A las</span>
+          <span class="pc-when-value">{{ openTime() }}</span>
+        </span>
+      </span>
+    </section>
+
+    <!-- ══ PARTICIPANTES ══ -->
+    <div class="pc-people">
+      <span class="pc-faces">
+        @for (f of faces(); track f.name) {
+          <app-photo class="pc-face" frame="avatar" ratio="1" [src]="f.photo" [alt]="f.name" />
+        }
+        @if (rest() > 0) {
+          <span class="pc-face-rest">+{{ rest() }}</span>
+        }
+      </span>
+      <span class="pc-people-line">{{ people().length }} participantes</span>
+      <button class="pc-add" aria-label="Invitar personas" (click)="share()">
+        <app-pop-icon name="plus" [size]="17" [stroke]="2.2" />
+      </button>
+    </div>
+
+    <!-- ══ PESTAÑAS DE CONTENIDO ══ -->
+    <nav class="pc-tabs" role="tablist">
+      @for (t of tabs; track t.key) {
+        <button
+          class="pc-tab"
+          role="tab"
+          [class.is-on]="tab() === t.key"
+          [attr.aria-selected]="tab() === t.key"
+          (click)="pickTab(t.key)"
+        >
+          <app-pop-icon [name]="t.icon" [size]="18" />
+          <span>{{ t.label }}</span>
+        </button>
+      }
+    </nav>
+
+    @if (tab() === 'fotos' && !api.connected()) {
+      <div class="pc-mosaic">
+        @for (p of mosaic.slice(0, 3); track p) {
+          <app-photo class="pc-shot" frame="card" ratio="1" [src]="p" alt="Recuerdo guardado" />
+        }
+        <span class="pc-more">+{{ counts().fotos }}</span>
+      </div>
+    } @else {
+      <p class="pc-tab-count">{{ tabCount() }} {{ tab() }} en este espacio</p>
+    }
+
+    <!-- ══ LO QUE PUEDES DEJAR ══ -->
+    <section class="pc-card">
+      <h3 class="pc-card-title">Puedes dejar</h3>
+      @for (k of kinds; track k.title) {
+        <div class="pc-kind">
+          <span class="pc-kind-ic"><app-pop-icon [name]="k.icon" [size]="17" /></span>
+          <span class="pc-kind-text">
+            <span class="pc-kind-title">{{ k.title }}</span>
+            <span class="pc-kind-body">{{ k.body }}</span>
+          </span>
+        </div>
+      }
+    </section>
+
+    <!-- ══ MUESTRAS SELLADAS (declaradas) ══ -->
+    <section class="pc-sealed" id="capsule-entries">
+      @if (api.connected()) {
+        @for (entry of live.data().capsule?.entries || []; track entry.id) {
+          @if (entry.kind === tab()) {
+            <article class="pc-seal">
+              <header class="pc-seal-top">
+                <app-pop-icon [name]="entry.locked ? 'lock' : 'unlock'" [size]="18" /><b>{{
+                  entry.author
+                }}</b>
+                · {{ entry.kind }}
+              </header>
+              @if (entry.locked) {
+                <p class="pc-seal-text">Un recuerdo esperando su momento.</p>
+              } @else if (entry.text) {
+                <p class="pc-seal-text">{{ entry.text }}</p>
+              } @else if (live.capsuleUrls()[entry.id]; as url) {
+                @if (entry.kind === 'fotos') {
+                  <img
+                    class="pc-entry-photo"
+                    loading="lazy"
+                    decoding="async"
+                    [src]="url"
+                    alt="Recuerdo de la cápsula"
+                  />
+                }
+                @if (entry.kind === 'videos') {
+                  <video [src]="url" controls preload="metadata"></video>
+                }
+                @if (entry.kind === 'audios') {
+                  <audio [src]="url" controls preload="metadata"></audio>
+                }
+              }
+            </article>
+          }
+        }
+        @if (!tabCount()) {
+          <p class="experience-empty">Los recuerdos de tu grupo tendrán su lugar aquí.</p>
+        }
+      } @else {
+        @for (s of sealed(); track s.kind) {
+          <article class="pc-seal">
+            <header class="pc-seal-top">
+              <app-pop-icon [name]="s.icon" [size]="18" />{{ s.kind
+              }}<app-pop-icon name="lock" [size]="16" />
+            </header>
+            <p class="pc-seal-text">{{ s.text }}</p>
+          </article>
+        }
+      }
+    </section>
+
+    <!-- ══ CUENTA REGRESIVA ══ -->
+    <section class="pc-card">
+      <h3 class="pc-card-title">Cuenta regresiva para la apertura</h3>
+      <div class="pc-line">
+        @for (s of steps(); track s.label) {
+          <div class="pc-step" [class.is-done]="s.done" [class.is-now]="s.now">
+            <span class="pc-step-dot">
+              @if (s.done) {
+                <app-pop-icon name="check" [size]="11" [stroke]="3" />
+              } @else if (!s.now) {
+                <app-pop-icon name="lock" [size]="10" />
+              }
+            </span>
+            <span class="pc-step-label">{{ s.label }}</span>
+            <span class="pc-step-sub">{{ s.sub }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ══ ESTADO ABIERTO / CERRADO ══ -->
+    @if (isOpen()) {
+      <section class="pc-open">
+        <span class="pc-open-ic"><app-pop-icon name="unlock" [size]="24" /></span>
+        <h3 class="hand-head pc-open-title">¡Popcápsula abierta! <span class="pop-rays"></span></h3>
+        <p class="pc-open-sub">Se abrió el {{ openDate() }} · {{ openTime() }}</p>
+        <app-photo
+          class="pc-open-photo"
+          frame="card"
+          ratio="4 / 3"
+          [src]="live.wall()[0] || (api.connected() ? 'photos/' : mosaic[0])"
+          alt="El momento guardado"
+        />
+        <dl class="pc-open-stats">
+          <div>
+            <dt><app-pop-icon name="image" [size]="15" /></dt>
+            <dd>
+              <b>{{ counts().fotos }}</b> fotos
+            </dd>
+          </div>
+          <div>
+            <dt><app-pop-icon name="video" [size]="15" /></dt>
+            <dd>
+              <b>{{ counts().videos }}</b> vídeos
+            </dd>
+          </div>
+          <div>
+            <dt><app-pop-icon name="mic" [size]="15" /></dt>
+            <dd>
+              <b>{{ counts().audios }}</b> audios
+            </dd>
+          </div>
+          <div>
+            <dt><app-pop-icon name="mail" [size]="15" /></dt>
+            <dd>
+              <b>{{ counts().mensajes }}</b> mensajes
+            </dd>
+          </div>
+        </dl>
+        <button class="pc-cta" (click)="relive()">
+          <app-pop-icon name="play" [size]="16" [solid]="true" /> Revive todo
+        </button>
+        <button class="pc-ghost" (click)="shareMemories()">
+          <app-pop-icon name="share" [size]="15" /> Compartir recuerdos
+        </button>
+      </section>
+    } @else {
+      <div class="pc-locked">
+        <span class="pc-locked-ic"><app-pop-icon name="lock" [size]="19" /></span>
+        <span class="pc-locked-text">
+          <span class="pc-locked-title">{{
+            api.connected() && !live.data().capsule
+              ? 'Tu cápsula aún no tiene fecha'
+              : 'Se abre en ' + left()
+          }}</span>
+          <span class="pc-locked-sub">{{
+            live.data().capsule
+              ? 'Hasta entonces, lo de dentro no se mira.'
+              : 'Programa la apertura para empezar a guardar recuerdos.'
+          }}</span>
+        </span>
+      </div>
+
+      @if (!live.data().capsule && (!api.connected() || api.isHost())) {
+        <button class="pc-cta" (click)="schedule()">
+          <app-pop-icon name="calendar" [size]="16" /> Programar apertura
+          <app-pop-icon name="chev" [size]="15" />
+        </button>
+      }
+      <button class="pc-ghost" (click)="contribute()">
+        <app-pop-icon name="plus" [size]="15" [stroke]="2.2" /> Añadir algo a la cápsula
+      </button>
+    }
+
+    @if (!api.connected()) {
+      <p class="pc-demo">
+        Vista de muestra · entra a tu espacio para crear una cápsula con tu grupo.
+      </p>
+    }
+  </div>
+</div>

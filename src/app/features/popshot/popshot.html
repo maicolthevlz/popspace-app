@@ -1,0 +1,322 @@
+<div class="ps">
+  <!-- ══ CABECERA DE MARCA ══ -->
+  <header class="ps-top">
+    <button class="ps-round" aria-label="Volver" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <span class="ps-brand">
+      <span class="ps-brand-pop">POPSPACE</span>
+      <span class="ps-brand-tag">POPSHOT</span>
+    </span>
+    <button class="ps-round" aria-label="Más opciones" (click)="share()">
+      <app-pop-icon name="more" [size]="19" />
+    </button>
+  </header>
+
+  <!-- ══ HERO: EL MOMENTO ══ -->
+  <section class="ps-hero">
+    <app-photo
+      class="ps-hero-photo"
+      frame="bleed"
+      ratio="4 / 5"
+      [src]="hero"
+      alt="El grupo frente al Peñol"
+    />
+    <div class="ps-hero-veil"></div>
+
+    <div class="ps-hero-text">
+      <span class="ps-sync">
+        <app-pop-icon name="live" [size]="14" /> Foto grupal sincronizada
+      </span>
+
+      <h1 class="ps-title">
+        <span class="hand-title ps-title-a">¡Momento</span>
+        <span class="ps-title-b">POPSHOT!</span>
+      </h1>
+
+      <p class="ps-lede">{{ shot()?.prompt || demoShot.prompt }}</p>
+
+      <!-- La cuenta atrás mide contra el instante del SERVIDOR -->
+      @switch (phase()) {
+        @case ('cuenta_atras') {
+          <span class="ps-count is-live">{{ countLabel() }}</span>
+          <span class="ps-count-foot">TODOS DISPARAN A LA VEZ</span>
+        }
+        @case ('abierto') {
+          <span class="ps-count is-open">¡YA!</span>
+          <span class="ps-count-foot"
+            >VENTANA ABIERTA · {{ uploadLeft() }}s PARA SUBIR TU ÁNGULO</span
+          >
+        }
+        @case ('cerrado') {
+          <span class="ps-count is-done">LISTO</span>
+          <span class="ps-count-foot">{{ photos().length }} ÁNGULOS DEL MISMO INSTANTE</span>
+        }
+        @default {
+          <span class="ps-count is-idle">3…2…1…</span>
+          <span class="ps-count-foot">{{
+            api.connected() ? 'NINGÚN POPSHOT EN CURSO' : 'ASÍ SE VE LA CUENTA ATRÁS'
+          }}</span>
+        }
+      }
+    </div>
+  </section>
+
+  <div class="ps-body">
+    <!-- ══ ACCIÓN PRINCIPAL ══ -->
+    @if (phase() === 'abierto') {
+      <label class="ps-cta" [class.is-busy]="busy()">
+        <app-pop-icon name="camera" [size]="20" />
+        <span class="ps-cta-text">
+          <span class="ps-cta-title">{{ mine() ? 'Repetir mi foto' : 'Capturar ahora' }}</span>
+          <span class="ps-cta-sub">{{ uploadLeft() }}s · Tu ángulo del mismo instante</span>
+        </span>
+        <app-pop-icon name="chev" [size]="17" />
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          hidden
+          (change)="capture($event)"
+        />
+      </label>
+    } @else if (phase() === 'cuenta_atras') {
+      <div class="ps-cta ps-cta--wait">
+        <app-pop-icon name="hourglass" [size]="20" />
+        <span class="ps-cta-text">
+          <span class="ps-cta-title">Prepara tu cámara</span>
+          <span class="ps-cta-sub">Se abre sola cuando acabe la cuenta</span>
+        </span>
+      </div>
+    } @else if (!amHost()) {
+      <!-- RC 1.0: only the host or a cohost can open a POPSHOT (server rule). -->
+      <div class="ps-cta ps-cta--wait">
+        <app-pop-icon name="hourglass" [size]="20" />
+        <span class="ps-cta-text">
+          <span class="ps-cta-title">Esperando al anfitrión</span>
+          <span class="ps-cta-sub">Te avisamos cuando abra el próximo Popshot</span>
+        </span>
+      </div>
+    } @else {
+      <button class="ps-cta" [disabled]="busy()" (click)="start()">
+        <app-pop-icon name="camera" [size]="20" />
+        <span class="ps-cta-text">
+          <span class="ps-cta-title">{{ busy() ? 'Abriendo…' : 'Iniciar Popshot' }}</span>
+          <span class="ps-cta-sub">(Foto sincronizada)</span>
+        </span>
+        <app-pop-icon name="chev" [size]="17" />
+      </button>
+    }
+
+    <!-- El anfitrión elige el margen antes de disparar -->
+    @if (phase() === 'sin_disparo' && amHost()) {
+      <div class="ps-setup">
+        <input
+          class="ps-setup-input"
+          type="text"
+          maxlength="80"
+          placeholder="¿Qué estamos capturando?"
+          [ngModel]="prompt()"
+          (ngModelChange)="prompt.set($event)"
+          aria-label="Texto del Popshot"
+        />
+        <div class="ps-secs" role="group" aria-label="Cuenta atrás">
+          @for (s of countdowns; track s) {
+            <button class="ps-sec" [class.is-on]="secs() === s" (click)="secs.set(s)">
+              {{ s }}s
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ══ PARTICIPANTES ══ -->
+    <section class="ps-card">
+      <header class="ps-card-top">
+        <span class="ps-card-title">
+          <app-pop-icon name="users" [size]="16" /> Participantes ({{ total() }})
+        </span>
+        <button class="ps-link" (click)="ui.openSheet('people')">
+          Ver todos <app-pop-icon name="chev" [size]="13" />
+        </button>
+      </header>
+      <div class="ps-roster">
+        @for (r of roster(); track r.name) {
+          <span class="ps-face-wrap" [class.is-done]="r.done">
+            <app-photo class="ps-face" frame="avatar" ratio="1" [src]="r.photo" [alt]="r.name" />
+            @if (r.done) {
+              <i class="ps-face-tick" [attr.aria-label]="r.name + ' ya capturó'">
+                <app-pop-icon name="check" [size]="9" [stroke]="3.2" />
+              </i>
+            }
+          </span>
+        }
+      </div>
+      <p class="ps-roster-line">
+        @if (api.connected()) {
+          {{ doneCount() }} de {{ total() }} ya capturaron
+        } @else {
+          Mismas personas, mismo instante ♡
+        }
+      </p>
+    </section>
+
+    <!-- ══ PERMISOS DE CÁMARA (hecho real del navegador) ══ -->
+    <section class="ps-perm">
+      <span class="ps-perm-ic"><app-pop-icon name="camera" [size]="17" /></span>
+      <span class="ps-perm-text">
+        <span class="ps-perm-title">Permisos de cámara</span>
+        <span class="ps-perm-sub">{{ cameraLine() }}</span>
+      </span>
+      <span class="ps-perm-tag" [class]="'is-' + camera()">
+        @if (camera() === 'concedido') {
+          <app-pop-icon name="check" [size]="12" [stroke]="2.8" />
+        }
+        {{
+          camera() === 'concedido'
+            ? 'Permitido'
+            : camera() === 'denegado'
+              ? 'Denegado'
+              : camera() === 'sin_camara'
+                ? 'Sin cámara'
+                : 'Sin pedir'
+        }}
+      </span>
+    </section>
+
+    @if (api.connected()) {
+      @if (cameraActive()) {
+        <video
+          #liveCamera
+          class="ps-camera-preview"
+          autoplay
+          muted
+          playsinline
+          aria-label="Vista previa de tu cámara"
+        ></video>
+        <button class="experience-secondary" (click)="stopCamera()">Apagar cámara</button>
+      } @else {
+        <button class="experience-secondary" (click)="enableCamera()">
+          Activar cámara para la captura sincronizada
+        </button>
+      }
+    }
+    <!-- ══ VISTA PREVIA: FOTOS DEL MISMO INSTANTE ══ -->
+    <section class="ps-card">
+      <header class="ps-card-top">
+        <span class="ps-card-title">
+          <app-pop-icon name="grid" [size]="16" /> Vista previa: fotos del mismo instante
+        </span>
+        <span class="ps-card-count">{{ api.connected() ? photos().length : 6 }} capturas</span>
+      </header>
+
+      @if (photos().length) {
+        <div class="ps-grid">
+          @for (p of photos(); track p.id) {
+            <figure class="ps-tile">
+              @if (tileUrl(p.id); as url) {
+                <img
+                  class="ps-tile-img"
+                  loading="lazy"
+                  decoding="async"
+                  [src]="url"
+                  [alt]="'Ángulo de ' + p.member_name"
+                />
+              } @else {
+                <span class="ps-tile-wait"><app-pop-icon name="camera" [size]="18" /></span>
+              }
+              <figcaption class="ps-tile-cap">
+                <app-pop-icon name="person" [size]="11" /> {{ p.member_name }}
+              </figcaption>
+            </figure>
+          }
+        </div>
+      } @else if (!api.connected()) {
+        <div class="ps-grid">
+          @for (
+            p of [
+              hero,
+              'photos/group-selfie.png',
+              'photos/guatape-cover.png',
+              'photos/group-backs.png',
+              'photos/group-selfie.png',
+              'photos/guatape-cover.png',
+            ];
+            track $index
+          ) {
+            <app-photo frame="card" ratio="1" [src]="p" alt="?ngulo de muestra del viaje" />
+          }
+        </div>
+      } @else {
+        <p class="ps-empty">
+          @if (api.connected()) {
+            Todavía nadie ha subido su ángulo. Aparecerán aquí en cuanto capturen.
+          } @else {
+            Los ángulos reales aparecen aquí durante un Popshot de tu espacio. Entra con un código
+            para dispararlo de verdad.
+          }
+        </p>
+      }
+    </section>
+
+    <!-- ══ RESULTADO: COLLAGE + DETALLES ══ -->
+    @if (phase() === 'cerrado' || !api.connected()) {
+      <section class="ps-card ps-result">
+        <header class="ps-card-top">
+          <span class="ps-card-title">
+            <app-pop-icon name="image" [size]="16" /> Collage del momento
+          </span>
+        </header>
+        <p class="ps-result-sub">{{ detail().captures }} fotos sincronizadas · 1 instante</p>
+
+        <div class="ps-actions">
+          <button class="ps-act" (click)="goGallery()">
+            <app-pop-icon name="image" [size]="17" /><span>Ver en<br />la galería</span>
+          </button>
+          <button class="ps-act" (click)="share()">
+            <app-pop-icon name="link" [size]="17" /><span>Compartir<br />enlace</span>
+          </button>
+          <button class="ps-act" (click)="download()">
+            <app-pop-icon name="download" [size]="17" /><span>Descargar<br />collage</span>
+          </button>
+          <button class="ps-act" (click)="ui.openSheet('photos')">
+            <app-pop-icon name="more" [size]="17" /><span>Más<br />opciones</span>
+          </button>
+        </div>
+
+        <h3 class="ps-detail-head">
+          <app-pop-icon name="list" [size]="15" /> Detalles del Popshot
+        </h3>
+        <dl class="ps-detail">
+          <div>
+            <dt><app-pop-icon name="calendar" [size]="14" /></dt>
+            <dd>{{ detail().date }} · {{ detail().time }}</dd>
+          </div>
+          <div>
+            <dt><app-pop-icon name="users" [size]="14" /></dt>
+            <dd>{{ detail().people }} participantes</dd>
+          </div>
+          <div>
+            <dt><app-pop-icon name="pin" [size]="14" /></dt>
+            <dd>{{ state.name() }}</dd>
+          </div>
+          <div>
+            <dt><app-pop-icon name="camera" [size]="14" /></dt>
+            <dd>{{ detail().captures }} capturas sincronizadas</dd>
+          </div>
+        </dl>
+      </section>
+    }
+
+    <!-- El anfitrión cierra la ventana antes de tiempo -->
+    @if (api.connected() && amHost() && phase() !== 'sin_disparo' && phase() !== 'cerrado') {
+      <button class="ps-close" (click)="close()">Cerrar el Popshot ahora</button>
+    }
+
+    @if (!api.connected()) {
+      <p class="ps-demo">
+        Un solo momento, varias miradas. Entra a tu espacio para capturar con tu grupo.
+      </p>
+    }
+  </div>
+</div>

@@ -1,0 +1,653 @@
+/* =====================================================================
+   POPSPACE design system — global tokens & motion.
+   Literal port of the <helmet> atomics in
+   `Diseño de app móvil pendiente/Popspace v1.dc.html` (source of truth).
+   ===================================================================== */
+
+:root {
+  --font-editorial: Georgia, 'Times New Roman', serif;
+  /* Core surfaces — exact values of the Editorial Scrapbook Social
+     references (nov-2026). Same identity as the prototype, re-tuned to the
+     art direction: the cream warms up, the ink lifts, the orange gets hotter. */
+  --stage: #0E0D0B;          /* viewport around the phone frame           */
+  --cream: #FBF3E5;          /* app background (contrato de referencias)  */
+  --ink: #171512;            /* primary ink / dark surfaces               */
+  --paper: #FFFAF1;          /* module surfaces (blanco cálido)           */
+
+  /* Fixed identity colors */
+  --link: #0E7C66;           /* link green + presence dot                 */
+  --danger: #FF540B;         /* brand orange — alerts, accents, CTAs       */
+  --warn: #E8A33D;           /* "en camino" presence                      */
+
+  /* Per-space palette (bound at runtime from PopspaceStateService) */
+  --accent: #7ED9B8;
+  --accent-soft: #FFE7D9;
+
+  /* Typefaces (family stacks used verbatim from the design) */
+  --font-display: 'Bricolage Grotesque', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+
+  /* Signature spring used for presses (prototype cubic-bezier) */
+  --spring: cubic-bezier(.2, .9, .3, 1.3);
+
+  /* ── Fundación artística — semantic + shape + elevation + motion ─────
+     La identidad (crema/tinta/naranja del prototipo) NO cambia; estos
+     tokens NOMBRAN lo que ya existe y nombraron lo que faltaba (Master
+     Visual §4/§6: los hex de la spec son dirección, la paleta viva é
+     fuente de verdad). Adopción por pantalla: gradual, en 002–006.     */
+  --ink-soft: rgba(23, 21, 18, .62);   /* texto secundario            */
+  --gentle: #F1E7D6;                   /* arena — campos y divisores  */
+  --paper-warm: #FFFAF1;               /* blanco cálido — formularios y tarjetas (consolidado) */
+  --glow: #FFE1C6;                     /* naranja pálido — selected   */
+  --yes: #2F9B55;                      /* verde presencia             */
+  --yes-soft: #E5F5E8;
+  --flag: #F5C65B;                     /* amarillo recordatorio       */
+  --flag-soft: #FBF0DA;
+  --where: #3478C8;                    /* azul ubicación              */
+  --where-soft: #E7F0FB;
+  --still: #EDE3F5;                    /* lavanda notas               */
+  --stop: #D74436;                     /* rojo error (destructivo)    */
+  --orange: var(--danger);             /* marca = naranja del prototipo */
+  /* POLISH 008: naranja para TEXTO pequeño; el de marca no llega a 4.5:1 sobre crema. */
+  --orange-text: #B93E0A;
+
+  /* Forma: radios por FUNCIÓN, no un radio universal (Spec §6.2). */
+  --r-xs: 8px;                         /* chips, badges               */
+  --r-sm: 13px;                        /* controls pequeños           */
+  --r-md: 18px;                        /* idioma real de las tarjetas */
+  --r-lg: 22px;                        /* superficies protagonistas   */
+  --r-xl: 28px 28px 0 0;               /* bottom sheets (prototipo)   */
+  --r-pill: 100px;                     /* cápsulas y botones redondos */
+
+  /* Elevación discreta (sombras suaves, sin vidriera). */
+  --elev-1: 0 1px 2px rgba(14, 13, 11, .08);
+  --elev-2: 0 6px 16px rgba(14, 13, 11, .10);
+  --elev-3: 0 14px 34px rgba(14, 13, 11, .16);
+
+  /* Movimiento con duración NOMBRADA (Spec §21; reduced-motion ya cubre). */
+  --t-press: 150ms;                    /* feedback inmediato           */
+  --t-soft: 240ms;                     /* interacciones comunes        */
+  --t-screen: 300ms;                   /* cambios de pantalla          */
+  --t-emotion: 480ms;                  /* transiciones emocionales     */
+  --ease-out: cubic-bezier(.22, .8, .32, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --t-instant: 90ms;                   /* toggles y confirmaciones      */
+
+  /* ── PREMIUM POLISH · BLOCK 002 — sistema completo ──────────────────
+     Roles semánticos. Las pantallas no nombran colores: nombran papeles.
+     El tema oscuro (abajo) sustituye solo estos valores.               */
+  color-scheme: light;
+  --ink-rgb: 23 21 18;                 /* tinta en canales: rgb(var(--ink-rgb) / .1) */
+  --ink-fixed: #171512;                /* tinta sobre superficies que no cambian (stickers, fotos) */
+  --ink-soft-fixed: rgba(23, 21, 18, .62);
+  --ink-faint: #777777;                /* texto terciario                */
+  --on-dark: #FFFFFF;                  /* texto sobre tinta, naranja o foto: igual en ambos temas */
+  --on-dark-cream: #F8F4EA;
+  --surface-inverse: #171512;          /* botones y bloques de tinta     */
+  --paper-tint: #FFF3E3;               /* crema anaranjada (antes 14 variantes sueltas) */
+  --sand: #F0EDE5;
+  --line-warm: #ECE0CD;                /* filetes cálidos (antes 11 variantes) */
+  --line: rgb(var(--ink-rgb) / .1);
+  --scrim: rgba(23, 21, 18, .6);
+  --focus-ring: 0 0 0 3px rgba(255, 74, 23, .35);
+
+  /* Tipografía — escala modular (~1.2) con mínimo legible de 12 px. */
+  --fs-micro: 12px;                    /* etiquetas en mayúsculas         */
+  --fs-caption: 13px;
+  --fs-body: 15px;
+  --fs-lead: 17px;
+  --fs-title: 21px;
+  --fs-headline: 27px;
+  --fs-display: 34px;
+  --fs-hero: 44px;
+  --lh-tight: 1.08;
+  --lh-snug: 1.25;
+  --lh-body: 1.5;
+  --tracking-display: -.04em;
+  --tracking-caps: .12em;
+
+  /* Espacio — rejilla de 4 px. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --gutter: 20px;                      /* margen lateral de pantalla     */
+
+  /* Toque — mínimo de la plataforma (Apple 44, Material 48). */
+  --touch: 44px;
+  --touch-lg: 52px;
+
+  /* Capas */
+  --z-nav: 50;
+  --z-sheet: 900;
+  --z-dialog: 1100;
+  --z-toast: 1300;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Tema oscuro ───────────────────────────────────────────────────────
+   Mismo carácter (crema → noche cálida, tinta → crema), naranja intacto.
+   Contraste comprobado con `npm run check:tokens` (WCAG AA). */
+:root[data-theme='dark'] {
+  --orange-text: var(--danger);
+  color-scheme: dark;
+  --cream: #14120F;
+  --paper: #201D19;
+  --paper-warm: #231F1A;
+  --paper-tint: #2C231A;
+  --gentle: #2A2621;
+  --sand: #24211D;
+  --glow: #3A2418;
+  --ink: #F3EEE4;
+  --ink-rgb: 243 238 228;
+  --ink-soft: rgba(243, 238, 228, .68);
+  --ink-faint: #A39C90;
+  --surface-inverse: #36312B;
+  --line-warm: #3A342D;
+  --link: #3CC4A4;
+  --yes: #4CC274;
+  --yes-soft: #1B2E21;
+  --flag-soft: #33291A;
+  --where: #6AA8F0;
+  --where-soft: #1A2533;
+  --still: #2A2333;
+  --stop: #FF6B5B;
+  --accent-soft: #3A2418;
+  --scrim: rgba(0, 0, 0, .66);
+  --elev-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --elev-2: 0 6px 16px rgba(0, 0, 0, .45);
+  --elev-3: 0 14px 34px rgba(0, 0, 0, .55);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  /* POLISH 008: con viewport-fit=cover, el notch en horizontal no tapa el contenido. */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  background: var(--stage);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--ink); }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+input { font-family: inherit; }
+
+.experience-overlay { position: fixed; inset: 0; z-index: 1100; background: #17151299; display: grid; place-items: center; padding: 18px; backdrop-filter: blur(5px); }
+.experience-dialog { position: relative; width: min(440px, 100%); max-height: 90dvh; overflow: auto; background: var(--cream); border-radius: 28px; padding: 28px 24px; color: var(--ink); box-shadow: 0 24px 90px #0005; }
+.experience-dialog h2 { font-family: var(--font-display); font-size: 27px; letter-spacing: -.05em; line-height: 1.1; margin: 12px 20px 22px 0; }
+.experience-eyebrow { font-size: var(--fs-micro); letter-spacing: .15em; color: var(--orange-text); font-weight: 800; }
+.experience-x { position: absolute; right: 14px; top: 10px; font-size: 30px; width: var(--touch); height: var(--touch); }
+.experience-dialog form, .experience-dialog label { display: grid; gap: 9px; }
+.experience-dialog form { gap: 16px; }
+.experience-dialog label { font-size: 13px; font-weight: 700; }
+.experience-dialog input, .experience-dialog textarea, .experience-dialog select, .experience-input { width: 100%; min-width: 0; border: 1px solid #ded4c6; border-radius: 12px; background: var(--paper-warm); color: var(--ink); padding: 12px; font: 14px var(--font-body); }
+.experience-dialog input:focus, .experience-dialog textarea:focus, .experience-dialog select:focus { outline: 2px solid var(--orange); outline-offset: 2px; }
+.experience-dialog p { font-size: 13px; color: var(--ink-soft); line-height: 1.5; margin: 0; }
+.experience-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.experience-submit { border-radius: 100px; padding: 14px 20px; background: linear-gradient(120deg,#ff6b09,#ff4800); color: white; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.experience-submit:disabled { opacity: .5; cursor: wait; }
+.experience-secondary { color: var(--orange-text); font-weight: 700; min-height: 40px; font-size: 13px; }
+.experience-error { color: #bb301e !important; }
+.experience-empty { padding: 24px 16px; text-align: center; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+.experience-reactions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 12px; }
+.experience-reactions button { font-size: 25px; border-radius: 40px; background: var(--paper-tint); min-width: 52px; min-height: 44px; transition: transform .2s; }
+.experience-reactions button:active { transform: scale(1.2) rotate(-8deg); }
+.experience-reaction-feed { text-align: center; font-size: 12px; color: var(--ink-soft); }
+.experience-live-error { padding: 8px 14px; background: #fff0dc; color: #754522; font-size: 12px; text-align: center; }
+
+::-webkit-scrollbar { width: 0; height: 0; }
+
+/* ── Motion (prototype keyframes, byte-identical) ──────────────────── */
+@keyframes popIn {
+  0% { transform: scale(.86) translateY(10px); opacity: 0; }
+  60% { transform: scale(1.02) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes slideUp {
+  from { transform: translateY(101%); }
+  to { transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes riseIn {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: .9; }
+  50% { transform: scale(1.6); opacity: .25; }
+}
+@keyframes shimmer {
+  0% { background-position: -140% 0; }
+  100% { background-position: 240% 0; }
+}
+@keyframes qrSweep {
+  0% { transform: translateY(-110%); }
+  100% { transform: translateY(410%); }
+}
+@keyframes tick {
+  0% { transform: translateY(-60%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes dissolve {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-24px) scale(.94); opacity: 0; }
+}
+
+/* Reduced motion courtesy (does not alter the visual identity). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visible keyboard focus — accent token from the active palette (a11y, Bloque A). */
+:focus-visible {
+  outline: 2px solid var(--accent, var(--ink));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Primitivas de estado (BLOCK 002) ─────────────────────────────────
+   Esqueleto de carga y estado vacío: uno solo para todas las pantallas,
+   para que esperar o no tener nada se vean igual en todo el producto. */
+.ps-skeleton {
+  display: block;
+  border-radius: var(--r-sm, 8px);
+  background: rgb(var(--ink-rgb) / 0.07);
+  background-image: linear-gradient(90deg,
+    transparent 0%, rgb(var(--ink-rgb) / 0.05) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: ps-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes ps-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-skeleton { animation: none; background-image: none; }
+}
+.ps-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-8) var(--gutter);
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body, 1.5);
+  .ps-empty-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-title);
+    color: var(--ink);
+  }
+}
+
+/* ── Decision Room — READY CHECK en vivo (Bloque 005 · CONTROL) ────────
+   Todo real: barra con votes.length/members_count del servidor, resultado
+   cerrado declarado, sello solo cuando el grupo entero dijo sí. ──────── */
+.dec-hero {
+  display: grid;
+  gap: 10px;
+  border-radius: var(--r-md);
+  padding: 16px 16px 15px;
+  margin-bottom: 4px;
+}
+.dec-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .14em;
+  color: rgb(var(--ink-rgb) / .55);
+}
+.dec-q {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.08;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.dec-bar {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: rgb(var(--ink-rgb) / .08);
+  overflow: hidden;
+}
+.dec-bar-fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  transition: width var(--t-soft) var(--ease-out);
+}
+.dec-count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .12em;
+  color: rgb(var(--ink-rgb) / .55);
+}
+.dec-result {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .14em;
+  font-weight: 700;
+}
+/* ── Host Center (Bloque 006b) — cabecera del centro de control ── */
+.hc-head {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 12px;
+}
+.hc-head .dec-q { font-size: 19px; }
+.dec-stamp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  color: rgb(var(--ink-rgb) / .72);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .14em;
+  margin-top: 8px;
+}
+
+/* ══ EDITORIAL SCRAPBOOK SOCIAL — vocabulario visual (nov-2026) ═══════════
+   Primitivas comunes a las pantallas de referencia: título manuscrito sobre
+   foto, subrayado naranja trazado a mano, papel rasgado, cinta y sello.
+   Viven aquí (globales) porque sheet.scss está contra su presupuesto. */
+
+/* Título manuscrito — «Viaje a Guatapé» sobre la portada. */
+.hand-title {
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: clamp(34px, 11vw, 46px);
+  line-height: .98;
+  letter-spacing: 0;
+  color: #FFF;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+  margin: 0;
+}
+/* Encabezado manuscrito sobre crema — «GUARDA LO VIVIDO». */
+.hand-head {
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 27px;
+  letter-spacing: .02em;
+  color: var(--ink);
+  margin: 0;
+}
+/* Anotación de margen, como las notas a mano de los pósteres. */
+.hand-note {
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+/* Subrayado naranja de trazo irregular (SVG inline, sin peticiones). */
+.hand-rule {
+  display: block;
+  width: 72px; height: 7px;
+  margin: 5px 0 0;
+  background: no-repeat center/100% 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 7'%3E%3Cpath d='M1.6 4.9C13 2.6 29 1.7 45 2.2c8 .3 16 1 25.2 2.4' stroke='%23FF4A17' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* Tarjeta de papel rasgado (la leyenda de roles, los recortes del póster). */
+.torn {
+  position: relative;
+  background: var(--paper-warm);
+  padding: 14px 16px;
+  box-shadow: var(--elev-1);
+  /* Borde inferior irregular: el recorte de papel del scrapbook. */
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 7px), 93% 100%, 86% calc(100% - 5px),
+    76% calc(100% - 1px), 64% calc(100% - 6px), 52% 100%, 40% calc(100% - 4px),
+    28% calc(100% - 7px), 17% calc(100% - 2px), 8% calc(100% - 6px), 0 100%
+  );
+}
+
+/* Cinta adhesiva translúcida sobre una esquina. */
+.tape {
+  position: absolute;
+  top: -9px; left: 50%;
+  width: 62px; height: 19px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(255, 255, 255, .55);
+  border-left: 1px dashed rgba(23, 21, 18, .12);
+  border-right: 1px dashed rgba(23, 21, 18, .12);
+  box-shadow: 0 1px 2px rgba(23, 21, 18, .08);
+  pointer-events: none;
+}
+
+/* Grupo de rayos naranjas (el «pop» gráfico de las referencias). */
+.pop-rays {
+  display: inline-block;
+  width: 22px; height: 22px;
+  background: no-repeat center/contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23FF4A17' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 2.5v4'/%3E%3Cpath d='M21 8.5l-3.4 2.1'/%3E%3Cpath d='M3 8.5l3.4 2.1'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ── POPLINK (§15.4) — enlaces con propósito en el Host Center ──────────
+   Viven aquí y no en sheet.scss: esa hoja está al límite del presupuesto
+   (19.72 kB contra un error a 20 kB), igual que las utilidades .dec-* de 005. */
+.pl-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .14em;
+  color: rgb(var(--ink-rgb) / .45);
+  margin: 10px 0 8px;
+}
+.pl-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+}
+.pl-chip {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 9px 10px;
+  min-height: 44px;
+  border: 1px solid rgb(var(--ink-rgb) / .12);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  transition: transform .14s cubic-bezier(.2, .9, .3, 1.3), border-color .14s ease;
+
+  &:active { transform: scale(.97); }
+  &:hover { border-color: rgb(var(--ink-rgb) / .28); }
+  &:disabled { opacity: .5; }
+}
+.pl-chip-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .12em;
+  color: rgb(var(--ink-rgb) / .9);
+}
+.pl-chip-hint {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  color: rgb(var(--ink-rgb) / .5);
+  line-height: 1.25;
+}
+.pl-last {
+  margin: 10px 0 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: rgb(var(--ink-rgb) / .05);
+  border: 1px dashed rgb(var(--ink-rgb) / .2);
+}
+.pl-last-head {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .12em;
+  color: rgb(var(--ink-rgb) / .72);
+}
+.pl-last-url {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--ink);
+  word-break: break-all;
+  user-select: all;
+}
+.pl-last-foot {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .1em;
+  color: rgb(var(--ink-rgb) / .4);
+}
+
+/* Pulido global (Bloque 006 - ACABADO): piel fina. */
+::selection { background: rgba(255, 74, 23, .22); color: inherit; }
+button, a, [role="button"], input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Tira de módulos POP* (§15) ────────────────────────────────────────
+   Los cinco módulos viven en pantallas propias; esta tira es su puerta
+   desde la sala. POPSHOT lleva marca de REAL porque tiene servidor; los
+   demás declaran su fase para que nadie espere lo que aún no existe. */
+.pop-mods {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+
+  &::-webkit-scrollbar { display: none; }
+}
+.pop-mod {
+  flex: none;
+  width: 104px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 12px 8px 11px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  border: 1px solid rgb(var(--ink-rgb) / .07);
+  text-align: center;
+  scroll-snap-align: start;
+  transition: transform var(--t-press) var(--spring);
+
+  &:active { transform: scale(.95); }
+  &:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+}
+.pop-mod-disc {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--glow);
+  color: var(--danger);
+  display: flex; align-items: center; justify-content: center;
+}
+.pop-mod-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.pop-mod-tag {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+
+  &.is-real { color: var(--yes); }
+}
+
+/* Visual contract of the supplied Popspace phone references. */
+/* Los valores de este contrato viven ahora en el :root principal (BLOCK 002). */
+.stage .shell :is(.gl-head,.pp-group-label,.pp-name,.pp-att-head,.pp-legend-list dt,.pv-title-main,.pv-date,.pv-card-title,.ms-head,.ms-section,.ms-moment-title,.ms-quote-head,.ms-check-head,.ms-make-title,.gb-act-title,.gb-sum-head,.ws-head,.ws-step-title,.ws-card-title,.dr-q,.dr-section,.dr-ask-head,.lx-title,.lx-card-title) { font-family: var(--font-editorial); letter-spacing: -.025em; font-weight: 700; }
+.stage .shell :is(.gl,.pp,.pv,.ms,.gb,.dr) { background: var(--cream); }
+.stage .shell :is(.gl-head,.pv-title-main,.ms-head) { font-size: 21px; }
+.stage .shell :is(.gb-act-title,.pv-card-title,.pp-name,.ms-moment-title) { font-size: 16px; }
+.stage .shell :is(.gb-act,.pp-row,.pv-card,.gl-high,.ms-moment-card,.ws-card) { background: var(--paper-warm); border: 1px solid var(--line-warm); box-shadow: 0 2px 8px #70501b04; }
+.stage .shell :is(.gl-top,.ms-top,.pv-top) { min-height: 65px; }
+.stage .shell :is(.gl-nav,.pv-nav) { background: var(--paper-warm); border-top: 1px solid #e8dbc7; box-shadow: 0 -8px 28px #82532408; }
+.stage .shell .ws-hero { border-radius: 0; min-height: 500px; }
+.stage .shell .ws-logo { top: 24px; left: 22px; justify-content: flex-start; }
+.stage .shell :is(.ws-logo-pop,.ws-logo-space) { font-weight: 900; font-style: italic; font-size: 53px; letter-spacing: -.075em; }
+.stage .shell .ws-claim { bottom: 140px; left: 24px; right: 20px; font-size: 44px; line-height: 1.02; text-align: left; transform: rotate(-3deg); }
+.stage .shell .ws-lede { position: absolute; bottom: 20px; left: 24px; right: 25px; color: #fff9e9; font: 18px/1.25 var(--font-editorial); margin: 0; text-shadow: 0 1px 8px #0008; }
+.stage .shell .ws-body { position: relative; padding-top: 12px; }
+.stage .shell .ws-cta { border-radius: 18px; min-height: 56px; }
+.stage .shell .ws-cta-label { font: bold 21px var(--font-editorial); }
+.stage .shell .ws-cta--ghost { border: 1.5px solid #dfd4c4; }
+.stage .shell .ws-types { gap: 8px; }
+.stage .shell .ws-type { background: #f3e8d4; border-radius: 16px; min-height: 76px; }
+.stage .shell .ws-step { background: var(--paper-warm); border: 1px solid var(--line-warm); }
+.stage .shell .ws-card-photo { width: 102px; flex: none; }
+.stage .shell .gb-expiry { background: linear-gradient(125deg,#ff6721,#ff980c); border: 8px solid #ffc06a88; margin-top: -42px; position: relative; z-index: 2; box-shadow: none; }
+.stage .shell .gb-expiry-time { background: #ff650d; font-family: var(--font-editorial); }
+.stage .shell .gb-act { border-radius: 19px; padding: 17px 16px; }
+.stage .shell .gb-act-icon { width: 54px; height: 54px; border-radius: 17px; }
+.stage .shell .gb-save-head { text-transform: uppercase; letter-spacing: .08em; font-size: 29px; }
+.stage .shell .gb-cta { background: #141414; border-radius: 100px; min-height: 54px; }
+.stage .shell .pp-tabs { position: relative; border-radius: 26px 26px 0 0; margin-top: -18px; background: var(--cream); z-index: 2; padding-top: 16px; }
+.stage .shell .pp-row { padding: 13px 12px; border-radius: 17px; }
+.stage .shell .pp-face { width: 55px; height: 55px; }
+.stage .shell .pp-att { order: 10; }
+.stage .shell .pp-list { display: flex; flex-direction: column; }
+.stage .shell .pp-group { order: 0; }
+.stage .shell .pp-legend { order: 11; }
+.stage .shell .pp-invite { order: 12; }
+.stage .shell .pp-demo { order: 13; }
+.stage .shell .pv-card { border-radius: 18px; }
+.stage .shell .pv-item.is-ahora .pv-card { background: linear-gradient(130deg,#ffe4c8,#ffdcba); border-color: #ffb88f; }
+.stage .shell .pv-days { gap: 7px; }
+.stage .shell .pv-day { border-radius: 14px; background: var(--gentle); }
+.stage .shell .pv-check { background: #fff0ac; transform: rotate(-1deg); border-radius: 8px; }
+.stage .shell .ms-hero { margin-inline: 0; border-radius: 22px 22px 0 0; }
+.stage .shell .ms-stats { background: #fff4dc; border-radius: 24px; margin-top: -26px; position: relative; border: 8px solid #fff5e4; }
+.stage .shell .ms-stat { background: var(--paper-warm); }
+.stage .shell .ms-moment-card { border-radius: 14px; padding: 7px; }
+.stage .shell .ms-quote { background: var(--paper-tint); border-color: #efdfc7; }
+.stage .shell .ms-quote-body { font-family: var(--font-editorial); background: #f3e8ef; border-radius: 14px; padding: 20px; }
+.stage .shell .gl-grid { gap: 6px; }
+.stage .shell .gl-tile,.stage .shell .gl-tile .ph--card { border-radius: 9px; }
+.stage .shell .gl-chip { background: var(--gentle); }
+.stage .shell .gl-chip.is-on { background: var(--danger); }
+.stage .shell .gl-upload { border-radius: 13px; }
+.stage .shell .gl-album-cover { border-radius: 9px; }
+.stage .shell .gl-people { padding-top: 10px; }
+
+.stage .shell .ws-logo-pop { color:#10100e; }.stage .shell .ws-hero-veil { background:linear-gradient(180deg,#fff3d7bb 0%,#ffffff00 28%,#17151266 60%,#171512e6 100%); }.stage .shell .ws-logo-rays {width:25px;height:35px;margin-left:9px;margin-top:8px;}
+
+.stage .shell .pv-card-photo { width:78px; height:86px; border-radius:10px; }.stage .shell .pv-time { font-size:var(--fs-micro); }.stage .shell .pv-card { min-height:114px; }.stage .shell .pv-card-faces .pv-card-face {width:23px;height:23px;}
+.stage .shell .gl-nav,.stage .shell .pv-nav { border-radius:0;bottom:0;width:min(480px,100%);padding:11px 9px 15px; }
+.stage .shell .gl-upload { width:86px; min-height:55px; border-radius:13px; }.stage .shell .gl-upload-label { width:40px;white-space:normal;font-size:12px; }
+.stage .shell .gl-album-cover .ph {border-radius:8px;}.stage .shell .gl-tile--tall .ph{height:100%;aspect-ratio:auto!important;}

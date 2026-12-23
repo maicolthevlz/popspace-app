@@ -1,0 +1,103 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+
+const BASE = process.env.POPSPACE_E2E_URL || 'http://127.0.0.1:4300';
+const API = 'http://127.0.0.1:8000/api';
+const OUT = '../docs/validation/experiences';
+await mkdir(OUT, {recursive: true});
+const browser = await chromium.launch({headless: true, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']});
+const errors = [];
+const context = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 1});
+const page = await context.newPage();
+page.on('pageerror', e => errors.push(e.message));
+const check = (value, message) => assert.ok(value, message);
+try {
+  for (const route of ['popshot', 'poplive', 'popcapsule', 'popmap', 'popplay']) {
+    await page.goto(`${BASE}/${route}?demo=guatape`);
+    await page.locator('app-photo img').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('app-photo img').evaluateAll(images => images.forEach(img => { img.loading = 'eager'; }));
+    await page.waitForFunction(() => [...document.querySelectorAll('app-photo img')].every(img => img.complete && img.naturalWidth > 0));
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route}: no horizontal overflow`);
+    check(await page.locator('.ph-slot').count() === 0, `${route}: all sample photos loaded`);
+    await page.screenshot({path: `${OUT}/${route}-mobile.png`, fullPage: true});
+  }
+  const created = await fetch(`${API}/spaces`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({title: 'Viaje a Guatapé', emoji: '☀️', type: 'viaje', lifespan_secs: 86400, host_name: 'Mariana'})}).then(r => r.json());
+  const code = created.space.short_code;
+  const guest = await fetch(`${API}/spaces/${code}/join`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({display_name: 'Santiago', avatar: 1})}).then(r => r.json());
+  const hostContext = await browser.newContext({viewport: {width: 390, height: 844}, permissions: ['camera', 'microphone']});
+  const guestContext = await browser.newContext({viewport: {width: 390, height: 844}, permissions: ['camera', 'microphone']});
+  for (const [ctx, token] of [[hostContext, created.token], [guestContext, guest.token]]) {
+    await ctx.addInitScript(({code, token}) => localStorage.setItem(`popspace.tok.${code}`, token), {code, token});
+  }
+  const host = await hostContext.newPage(); const peer = await guestContext.newPage();
+  for (const p of [host, peer]) p.on('pageerror', e => errors.push(e.message));
+  await host.goto(`${BASE}/poplive?code=${code}`);
+  await host.getByRole('button', {name: 'Encuesta en vivo'}).click();
+  await host.getByRole('dialog').waitFor();
+  await host.getByRole('button', {name: /Guardar con mi grupo/}).click();
+  await host.getByRole('dialog').waitFor({state: 'hidden'});
+  await peer.goto(`${BASE}/poplive?code=${code}`);
+  await peer.getByRole('button', {name: /Subir al Peñol/}).click();
+  await host.getByText('1 votos', {exact: false}).waitFor();
+  await peer.getByRole('button', {name: 'Reaccionar con 🔥'}).click();
+  await host.locator('.experience-reaction-feed').getByText('Santiago', {exact: false}).waitFor();
+  await host.getByRole('button', {name: /Abrir pantalla del evento/}).click();
+  await host.setViewportSize({width: 1440, height: 1000});
+  await host.screenshot({path: `${OUT}/poplive-display.png`, fullPage: true});
+  await host.setViewportSize({width: 390, height: 844});
+  await host.goto(`${BASE}/popmap?code=${code}`);
+  await host.getByRole('button', {name: 'Añadir lugar', exact: true}).click();
+  await host.getByLabel('Nombre del lugar').fill('Mirador del grupo');
+  await host.getByRole('button', {name: /Guardar con mi grupo/}).click();
+  await host.getByRole('dialog').waitFor({state: 'hidden'});
+  await host.getByRole('textbox', {name: 'Comentario del lugar'}).fill('Nuestra primera parada');
+  await host.getByRole('button', {name: 'Añadir comentario'}).click();
+  await peer.goto(`${BASE}/popmap?code=${code}`);
+  await peer.getByText('Nuestra primera parada', {exact: true}).waitFor();
+  await host.goto(`${BASE}/popcapsule?code=${code}`);
+  await host.getByRole('button', {name: /Programar apertura/}).click();
+  const date = new Date(Date.now() + 3600000); date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  await host.getByLabel('Fecha y hora de apertura').fill(date.toISOString().slice(0, 16));
+  await host.getByRole('button', {name: /Sellar y programar/}).click();
+  await host.getByRole('dialog').waitFor({state: 'hidden'});
+  await host.getByRole('button', {name: /Añadir algo a la cápsula/}).click();
+  await host.getByLabel('¿Qué quieres guardar?').selectOption('mensajes');
+  await host.getByLabel('Para nuestro yo del futuro').fill('Nos vemos en el futuro');
+  await host.getByRole('button', {name: /Guardar con mi grupo/}).click();
+  await host.getByRole('dialog').waitFor({state: 'hidden'});
+  await host.getByRole('tab', {name: 'Mensajes', exact: true}).click();
+  await host.getByText('Un recuerdo esperando su momento.').waitFor();
+  check(!await host.getByText('Nos vemos en el futuro', {exact: true}).count(), 'Secret is not in the DOM');
+  await peer.goto(`${BASE}/popplay?code=${code}`);
+  await peer.getByRole('button', {name: /Trivia ¿Cuánto/}).click();
+  await peer.getByRole('button', {name: /A Guatapé/}).click();
+  await peer.getByRole('button', {name: 'Cerrar', exact: true}).last().click();
+  await host.goto(`${BASE}/popplay?code=${code}`);
+  await host.getByRole('tab', {name: 'Marcador', exact: true}).click();
+  await host.getByText('100 pts', {exact: true}).waitFor();
+  await peer.getByRole('tab', {name: 'Retos', exact: true}).click();
+  await peer.getByRole('button', {name: 'Viaje en lancha', exact: true}).click();
+  await host.getByText('120 pts', {exact: true}).waitFor();
+  await host.reload();
+  await host.getByRole('tab', {name: 'Marcador', exact: true}).click();
+  await host.getByText('120 pts', {exact: true}).waitFor();
+  await host.goto(`${BASE}/popshot?code=${code}`);
+  await peer.goto(`${BASE}/popshot?code=${code}`);
+  for (const p of [host, peer]) {
+    await p.getByRole('button', {name: 'Activar cámara para la captura sincronizada'}).click();
+    await p.waitForFunction(() => document.querySelector('video')?.videoWidth > 0);
+  }
+  await host.getByRole('button', {name: '3s', exact: true}).click();
+  await host.getByRole('button', {name: /Iniciar Popshot/}).click();
+  await host.getByText('2 de 2 ya capturaron', {exact: true}).waitFor({timeout: 30000});
+  await host.getByRole('button', {name: 'Cerrar el Popshot ahora'}).click();
+  const download = host.waitForEvent('download');
+  await host.getByRole('button', {name: /Descargar collage/}).click();
+  check((await download).suggestedFilename() === 'popspace-popshot.png', 'Collage download');
+  await host.goto(`${BASE}/poplive?code=${code}`);
+  await host.locator('.pl-wall img').first().waitFor();
+  check(errors.length === 0, `Browser errors: ${errors.join('; ')}`);
+  console.log(JSON.stringify({ok: true, checks: ['five mobile screens', 'photos', 'no overflow', 'two-member poll', 'reactions', 'display', 'collaborative map and comments', 'sealed capsule', 'shared scoreboard', 'bingo', 'reload', 'two simulated cameras', 'collage download', 'photo wall'], screenshots: OUT}));
+} finally { await browser.close(); }

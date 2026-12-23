@@ -1,0 +1,268 @@
+<div class="rd">
+  <header class="rd-top">
+    <button class="rd-round" type="button" aria-label="Volver a la sala" (click)="back()">
+      <app-pop-icon name="arrowLeft" [size]="19" />
+    </button>
+    <div class="rd-brand">
+      <span class="rd-kicker">POP RADAR</span>
+      <h1 class="rd-title">Find each other,<br /><em>without getting lost.</em></h1>
+    </div>
+  </header>
+
+  <!-- Privacidad siempre a la vista -->
+  <section class="rd-privacy" [class.is-live]="store.sharing()" aria-live="polite">
+    @if (store.sharing()) {
+      <span class="rd-pulse" aria-hidden="true"></span>
+      <p>
+        <strong>Compartes tu ubicación {{ me()?.mode === 'approx' ? 'aproximada' : 'precisa' }}</strong>
+        <span>{{ timeLeft() }}</span>
+      </p>
+      <button type="button" class="rd-stop" [disabled]="store.busy()" (click)="stop()">Dejar de compartir</button>
+    } @else {
+      <app-pop-icon name="eye" [size]="18" />
+      <p>
+        <strong>Estás invisible</strong>
+        <span>Nadie ve dónde estás. Tú sí puedes ver a quien comparte.</span>
+      </p>
+      <button type="button" class="rd-go" [disabled]="store.busy() || !api.connected()" (click)="openShare()">Compartir</button>
+    }
+  </section>
+
+  @if (gpsText[store.gps()]) {
+    <p class="rd-note" role="status">{{ gpsText[store.gps()] }}</p>
+  }
+  @if (store.device() && store.device()!.accuracy > 150) {
+    <p class="rd-note" role="status">Tu GPS es impreciso ahora (±{{ store.device()!.accuracy | number: '1.0-0' }} m). Las distancias pueden variar.</p>
+  }
+  @if (store.error()) {
+    <p class="rd-note is-error" role="alert">{{ store.error() }}</p>
+  }
+
+  <nav class="rd-tabs" role="tablist" aria-label="Vistas del radar">
+    <button type="button" role="tab" [class.is-on]="tab() === 'radar'" [attr.aria-selected]="tab() === 'radar'" (click)="tab.set('radar')">
+      <app-pop-icon name="radar" [size]="16" /> Radar
+    </button>
+    <button type="button" role="tab" [class.is-on]="tab() === 'mapa'" [attr.aria-selected]="tab() === 'mapa'" (click)="tab.set('mapa'); fitKey.set(fitKey() + 1)">
+      <app-pop-icon name="map" [size]="16" /> Mapa
+    </button>
+    <button type="button" role="tab" [class.is-on]="tab() === 'encuentros'" [attr.aria-selected]="tab() === 'encuentros'" (click)="tab.set('encuentros')">
+      <app-pop-icon name="flag" [size]="16" /> Encuentros
+      @if (store.view()?.meet_points?.length) { <span class="rd-count">{{ store.view()!.meet_points.length }}</span> }
+    </button>
+  </nav>
+
+  @if (store.loading() && !store.view()) {
+    <div class="rd-skeleton" aria-busy="true" aria-label="Cargando el radar"></div>
+  } @else if (!api.connected()) {
+    <section class="rd-empty">
+      <h2>Abre un espacio para usar el radar</h2>
+      <p>POP Radar funciona dentro de un espacio real, con las personas que están en él.</p>
+    </section>
+  } @else {
+    @switch (tab()) {
+      @case ('radar') {
+        <section class="rd-scope-wrap">
+          @if (store.origin()) {
+            <svg class="rd-scope" viewBox="0 0 100 100" role="img"
+                 [attr.aria-label]="'Radar con ' + blips().people.length + ' personas y ' + blips().meets.length + ' encuentros a menos de ' + ringLabel(1)">
+              <circle cx="50" cy="50" r="44" class="ring" />
+              <circle cx="50" cy="50" r="29.33" class="ring" />
+              <circle cx="50" cy="50" r="14.67" class="ring" />
+              <line x1="50" y1="4" x2="50" y2="96" class="axis" />
+              <line x1="4" y1="50" x2="96" y2="50" class="axis" />
+              <g class="sweep"><path d="M50 50 L50 6 A44 44 0 0 1 81.1 18.9 Z" /></g>
+              <text x="51.5" y="20.5" class="ring-label">{{ ringLabel(2 / 3) }}</text>
+              <text x="51.5" y="5.5" class="ring-label">{{ ringLabel(1) }}</text>
+              <text x="48" y="3.2" class="north">N</text>
+              @for (m of blips().meets; track m.id) {
+                <g class="blip-meet" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'">
+                  <rect x="-2.6" y="-2.6" width="5.2" height="5.2" rx="1" transform="rotate(45)" />
+                </g>
+              }
+              @for (p of blips().people; track p.member_id) {
+                <g class="blip" [class.is-old]="p.freshness !== 'fresh'" [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'">
+                  <circle r="4.4" />
+                  <text y="1.5">{{ initials(p.name) }}</text>
+                </g>
+              }
+              <circle cx="50" cy="50" r="2.4" class="me" />
+            </svg>
+          } @else {
+            <div class="rd-scope-empty">
+              <p>Para ver distancias necesitamos saber dónde estás tú.</p>
+              <button type="button" class="rd-ghost" (click)="peekDistances()">Ver distancias sin compartir</button>
+              <small>Tu posición se queda en este teléfono.</small>
+            </div>
+          }
+        </section>
+
+        <ul class="rd-people" aria-label="Personas que comparten">
+          @for (p of near(); track p.member_id) {
+            <li [class.is-old]="p.freshness !== 'fresh'">
+              <span class="rd-avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+              <span class="rd-who">
+                <strong>{{ p.name }}</strong>
+                <small>
+                  {{ p.mode === 'approx' ? 'Zona aproximada' : 'Ubicación precisa' }} · {{ ageText(p.age_s) }}
+                  @if (p.freshness === 'old') { · puede haberse movido }
+                </small>
+              </span>
+              <span class="rd-dist">
+                @if (p.d !== null) {
+                  <strong>{{ p.mode === 'approx' ? 'cerca de ' : '' }}{{ formatDistance(p.d).replace('a ', '') }}</strong>
+                  <small>{{ p.dir }}</small>
+                } @else {
+                  <small>sin tu ubicación</small>
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="rd-none">Nadie más está compartiendo ahora.</li>
+          }
+        </ul>
+        @if (store.view()?.hidden_count) {
+          <p class="rd-hidden">{{ store.view()!.hidden_count }} {{ store.view()!.hidden_count === 1 ? 'persona está invisible' : 'personas están invisibles' }}.</p>
+        }
+      }
+
+      @case ('mapa') {
+        <section class="rd-map-wrap">
+          @if (picking()) {
+            <p class="rd-pick" role="status">
+              Toca el mapa donde se encontrarán.
+              <button type="button" (click)="picking.set(false); sheet.set('meet')">Cancelar</button>
+            </p>
+          }
+          @if (markers().length) {
+            <pop-tile-map class="rd-map" [markers]="markers()" [picking]="picking()" [fitKey]="fitKey()"
+                          (picked)="picked($event)" (markerSelect)="focusMarker($event)" />
+          } @else {
+            <div class="rd-scope-empty">
+              <p>Todavía no hay nada en el mapa: nadie comparte y no hay lugares ni encuentros.</p>
+              <button type="button" class="rd-ghost" (click)="peekDistances()">Mostrarme a mí (sólo yo)</button>
+            </div>
+          }
+          @if (focusedPerson(); as p) {
+            <article class="rd-card">
+              <strong>{{ p.is_me ? 'Tú' : p.name }}</strong>
+              <span>{{ p.mode === 'approx' ? 'Zona aproximada (±' + (p.accuracy_m | number: '1.0-0') + ' m)' : 'Precisión ±' + (p.accuracy_m | number: '1.0-0') + ' m' }} · {{ ageText(p.age_s) }}</span>
+              @if (!p.is_me) { <a [href]="route(p)" target="_blank" rel="noopener">Cómo llegar</a> }
+              <button type="button" aria-label="Cerrar" (click)="focus.set(null)">×</button>
+            </article>
+          }
+          @if (focusedMeet(); as m) {
+            <article class="rd-card">
+              <strong>{{ m.name }} · {{ clock(m.meet_at) }}</strong>
+              <span>{{ count(m, 'going') }} van · {{ count(m, 'arrived') }} llegaron</span>
+              <a [href]="route(m)" target="_blank" rel="noopener">Cómo llegar</a>
+              <button type="button" aria-label="Cerrar" (click)="focus.set(null)">×</button>
+            </article>
+          }
+        </section>
+      }
+
+      @case ('encuentros') {
+        <section class="rd-meets">
+          <button type="button" class="rd-new" [disabled]="store.busy()" (click)="openMeet()">
+            <app-pop-icon name="plus" [size]="18" /> Proponer un punto de encuentro
+          </button>
+          @for (m of meets(); track m.id) {
+            <article class="rd-meet">
+              <header>
+                <span class="rd-meet-time">{{ clock(m.meet_at) }}</span>
+                <div>
+                  <h3>{{ m.name }}</h3>
+                  <small>Propuesto por {{ m.created_by }}
+                    @if (m.d !== null) { · {{ formatDistance(m.d) }} {{ m.dir }} · {{ walk(m.d) }} }
+                  </small>
+                </div>
+              </header>
+              @if (m.description) { <p>{{ m.description }}</p> }
+              <div class="rd-rsvp" role="group" [attr.aria-label]="'Tu respuesta para ' + m.name">
+                <button type="button" [class.is-on]="m.mine === 'going'" [attr.aria-pressed]="m.mine === 'going'" (click)="rsvp(m, 'going')">Voy · {{ count(m, 'going') }}</button>
+                <button type="button" [class.is-on]="m.mine === 'arrived'" [attr.aria-pressed]="m.mine === 'arrived'" (click)="rsvp(m, 'arrived')">Llegué · {{ count(m, 'arrived') }}</button>
+                <button type="button" [class.is-on]="m.mine === 'declined'" [attr.aria-pressed]="m.mine === 'declined'" (click)="rsvp(m, 'declined')">No voy</button>
+              </div>
+              @if (m.rsvps.length) {
+                <p class="rd-who-list">
+                  @for (r of m.rsvps; track r.member_id) {
+                    <span [class]="'st-' + r.status">{{ r.name }}</span>
+                  }
+                </p>
+              }
+              <footer>
+                <a [href]="route(m)" target="_blank" rel="noopener">Cómo llegar</a>
+                @if (m.can_cancel) { <button type="button" class="rd-link" (click)="cancel(m)">Cancelar encuentro</button> }
+              </footer>
+            </article>
+          } @empty {
+            <p class="rd-none">Aún no hay puntos de encuentro. Propón uno y el grupo podrá confirmar.</p>
+          }
+        </section>
+      }
+    }
+  }
+</div>
+
+<!-- Hoja: compartir -->
+@if (sheet() === 'share') {
+  <div class="rd-sheet-backdrop" (click)="sheet.set(null)"></div>
+  <section class="rd-sheet" role="dialog" popDialog (dismiss)="sheet.set(null)" aria-modal="true" aria-labelledby="share-title">
+    <h2 id="share-title">¿Cómo quieres que te vean?</h2>
+    <div class="rd-choice" role="radiogroup" aria-label="Precisión">
+      <button type="button" role="radio" [attr.aria-checked]="mode() === 'approx'" [class.is-on]="mode() === 'approx'" (click)="mode.set('approx')">
+        <strong>Aproximada</strong><small>Una zona de unos 500 m. Sirve para saber si están cerca.</small>
+      </button>
+      <button type="button" role="radio" [attr.aria-checked]="mode() === 'precise'" [class.is-on]="mode() === 'precise'" (click)="mode.set('precise')">
+        <strong>Precisa</strong><small>Tu punto exacto. Para encontrarse en un lugar lleno de gente.</small>
+      </button>
+    </div>
+    <p class="rd-label">¿Por cuánto tiempo?</p>
+    <div class="rd-chips" role="radiogroup" aria-label="Duración">
+      @for (d of durations; track d.label) {
+        <button type="button" role="radio" [attr.aria-checked]="duration() === d.value" [class.is-on]="duration() === d.value" (click)="duration.set(d.value)">{{ d.label }}</button>
+      }
+    </div>
+    <label class="rd-consent">
+      <input type="checkbox" [ngModel]="consent()" (ngModelChange)="consent.set($event)" />
+      <span>Entiendo que las personas de este espacio verán mi ubicación mientras comparta. Sólo se actualiza con esta pantalla abierta, se borra al parar o al cerrar el espacio, y puedo parar cuando quiera.</span>
+    </label>
+    <div class="rd-sheet-actions">
+      <button type="button" class="rd-ghost" (click)="sheet.set(null)">Ahora no</button>
+      <button type="button" class="rd-go" [disabled]="!consent() || store.busy()" (click)="confirmShare()">Empezar a compartir</button>
+    </div>
+  </section>
+}
+
+<!-- Hoja: punto de encuentro -->
+@if (sheet() === 'meet') {
+  <div class="rd-sheet-backdrop" (click)="sheet.set(null)"></div>
+  <section class="rd-sheet" role="dialog" popDialog (dismiss)="sheet.set(null)" aria-modal="true" aria-labelledby="meet-title">
+    <h2 id="meet-title">Nuevo punto de encuentro</h2>
+    <label class="rd-field">
+      <span>Nombre</span>
+      <input type="text" maxlength="80" placeholder="Entrada del parque" [ngModel]="meetName()" (ngModelChange)="meetName.set($event)" />
+    </label>
+    <label class="rd-field">
+      <span>Hora</span>
+      <input type="datetime-local" [ngModel]="meetWhen()" (ngModelChange)="meetWhen.set($event)" />
+    </label>
+    <p class="rd-label">¿Dónde?</p>
+    <div class="rd-chips">
+      <button type="button" (click)="spotFromMe()">Donde estoy</button>
+      <button type="button" (click)="startPicking()">Marcar en el mapa</button>
+      @for (place of store.view()?.places ?? []; track place.id) {
+        <button type="button" (click)="spotFromPlace(place.id)">{{ place.name }}</button>
+      }
+    </div>
+    @if (meetSpotLabel()) { <p class="rd-spot"><app-pop-icon name="pin" [size]="15" /> {{ meetSpotLabel() }}</p> }
+    <label class="rd-field">
+      <span>Detalle (opcional)</span>
+      <input type="text" maxlength="300" placeholder="Junto a la fuente" [ngModel]="meetNote()" (ngModelChange)="meetNote.set($event)" />
+    </label>
+    <div class="rd-sheet-actions">
+      <button type="button" class="rd-ghost" (click)="sheet.set(null)">Cancelar</button>
+      <button type="button" class="rd-go" [disabled]="!canMeet() || store.busy()" (click)="saveMeet()">Proponer</button>
+    </div>
+  </section>
+}

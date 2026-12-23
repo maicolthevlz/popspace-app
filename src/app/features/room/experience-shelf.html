@@ -1,0 +1,61 @@
+@for (n of notices(); track n.kind) {
+  <div class="xs-notice" [attr.data-kind]="n.kind" role="status">
+    <p>{{ n.text }}</p>
+    <button type="button" (click)="open.emit(n.path)">{{ n.action }}</button>
+  </div>
+}
+
+@for (s of sections(); track s.key) {
+  <section class="xs-section" [attr.aria-labelledby]="'xs-' + s.key">
+    <h2 class="xs-h" [id]="'xs-' + s.key">{{ s.title }}</h2>
+    <button
+      type="button"
+      class="xs-lead"
+      [style.--xs-color]="s.lead.color"
+      [style.--xs-on]="s.lead.onColor"
+      (click)="open.emit(s.lead.path)"
+    >
+      <span class="xs-lead-icon"><app-pop-icon [name]="s.lead.icon" [size]="26" /></span>
+      <span class="xs-lead-name">{{ s.lead.name }}</span>
+      @if (s.lead.motto) {
+        <em class="xs-motto">{{ s.lead.motto }}</em>
+      }
+      <span class="xs-lead-line">{{ line(s.lead) }}</span>
+      <app-pop-icon class="xs-go" name="arrow" [size]="20" />
+    </button>
+    <div class="xs-rest">
+      @for (it of s.rest; track it.id) {
+        <button type="button" class="xs-item" [style.--xs-color]="it.color" [style.--xs-soft]="it.soft" (click)="open.emit(it.path)">
+          <span class="xs-item-icon"><app-pop-icon [name]="it.icon" [size]="19" /></span>
+          <strong>{{ it.name }}</strong>
+          <span>{{ line(it) }}</span>
+        </button>
+      }
+    </div>
+  </section>
+} @empty {
+  <p class="xs-empty">Quien organiza escondió todas las experiencias de la sala.</p>
+}
+
+@if (store.view()?.can_customize) {
+  @if (editing()) {
+    <fieldset class="xs-edit">
+      <legend>Qué muestra la sala</legend>
+      <p>Esconder una experiencia no borra nada: sus datos siguen ahí y se puede volver a mostrar.</p>
+      @for (o of options; track o.id) {
+        <label><input type="checkbox" [checked]="choice().has(o.id)" (change)="toggle(o.id)" /> {{ o.name }}</label>
+      }
+      <div class="xs-edit-actions">
+        <button type="button" class="xs-save" [disabled]="saving()" (click)="save()">Guardar</button>
+        <button type="button" class="xs-cancel" (click)="editing.set(false)">Cancelar</button>
+      </div>
+    </fieldset>
+  } @else {
+    <button type="button" class="xs-custom" (click)="startEdit()">
+      <app-pop-icon name="eye" [size]="15" />Elegir qué experiencias se ven
+    </button>
+  }
+}
+@if (message()) {
+  <p class="xs-msg" role="status">{{ message() }}</p>
+}
