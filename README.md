@@ -6,7 +6,7 @@ y desaparece.
 
 Este repositorio contiene **solo el frontend** en Angular. El backend (FastAPI) es privado.
 
-**[Descargar el APK beta](../../releases/latest)**: arranca en el modo demo "Viaje a Guatapé",
+**[Descargar el APK beta](../../releases)**: arranca en el modo demo "Viaje a Guatapé",
 que funciona sin servidor.
 
 | Inicio | Espacio en curso (demo) |
